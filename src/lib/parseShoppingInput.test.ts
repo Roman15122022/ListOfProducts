@@ -41,6 +41,13 @@ describe("shopping input parser", () => {
     ]);
   });
 
+  it("splits mixed Russian and Ukrainian lists while keeping unknown phrases intact", () => {
+    const knownProducts = ["хлеб", "молоко", "сир"];
+    expect(parseShoppingInput("хлеб і молоко и сир", knownProducts).map((item) => item.name))
+      .toEqual(knownProducts);
+    expect(parseShoppingInput("соль и перец", knownProducts)[0].name).toBe("соль и перец");
+  });
+
   it("segments a space-only sequence when every product is known", () => {
     expect(parseShoppingInput("milk bread eggs", ["milk", "bread", "eggs"]))
       .toHaveLength(3);

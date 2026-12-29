@@ -39,7 +39,7 @@ import type {
   PriceObservation,
   ShoppingSettings,
 } from "../../domain/types";
-import { formatQuantity } from "../../lib/format";
+import { formatQuantity, getLocaleForLanguage } from "../../lib/format";
 import {
   getProductPriceStats,
   groupPriceObservationsByProduct,
@@ -370,10 +370,7 @@ export const AddItemBar = ({
   const [input, setInput] = useState("");
   const [isAdding, setAdding] = useState(false);
 
-  const [voiceLanguage, setVoiceLanguage] = useState(() => {
-    if (navigator.language.startsWith("ru")) return "ru-RU";
-    return language === "uk" ? "uk-UA" : "en-US";
-  });
+  const inputLocale = getLocaleForLanguage(language);
   const voice = useVoiceInput((products) => {
     setInput((currentInput) => appendVoiceInput(currentInput, products));
   });
@@ -414,7 +411,7 @@ export const AddItemBar = ({
             title={voiceLabel}
             aria-pressed={voice.listening}
             disabled={isAdding}
-            onClick={() => voice.toggle(voiceLanguage)}
+            onClick={() => voice.toggle(inputLocale)}
           >
             {voice.listening ? <Square size={18} fill="currentColor" /> : <Mic size={21} />}
           </button>
@@ -423,6 +420,7 @@ export const AddItemBar = ({
         )}
         <input
           className="add-input"
+          lang={inputLocale}
           value={input}
           onChange={(event) => {
             voice.clearError();
@@ -432,19 +430,6 @@ export const AddItemBar = ({
           aria-label={copy.list.addItems}
           autoComplete="off"
         />
-        {voice.supported && (
-          <select
-            className="voice-language"
-            aria-label={copy.list.voice.language}
-            value={voiceLanguage}
-            disabled={voice.listening}
-            onChange={(event) => setVoiceLanguage(event.target.value)}
-          >
-            <option value="uk-UA">UK</option>
-            <option value="ru-RU">RU</option>
-            <option value="en-US">EN</option>
-          </select>
-        )}
       </div>
       <button
         className="add-submit"

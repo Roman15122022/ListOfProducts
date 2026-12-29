@@ -13,7 +13,7 @@ interface VoiceRecognition {
 }
 
 type RecognitionConstructor = new () => VoiceRecognition;
-type VoiceStatus = "listening" | "denied" | "failed" | "noSpeech" | "network" | null;
+type VoiceStatus = "listening" | "retryRussian" | "denied" | "failed" | "noSpeech" | "network" | null;
 
 const browser = window as Window & {
   SpeechRecognition?: RecognitionConstructor;
@@ -41,7 +41,8 @@ export const useVoiceInput = (onProducts: (products: string) => void) => {
       }
 
       const session = new Recognition();
-      session.lang = language;
+      session.lang = language === "uk-UA" && status === "retryRussian" ? "ru-RU" : language;
+      const noMatchStatus = session.lang === "uk-UA" ? "retryRussian" : "noSpeech";
       activeSession.current = session;
       setStatus("listening");
 
@@ -55,18 +56,20 @@ export const useVoiceInput = (onProducts: (products: string) => void) => {
         if (activeSession.current !== session) return;
         const products = formatVoiceInput(results[0]?.[0]?.transcript ?? "");
         if (products) onProducts(products);
-        finish(products ? null : "noSpeech");
+        finish(products ? null : noMatchStatus);
       };
       session.onerror = ({ error }) => {
         if (error === "not-allowed" || error === "service-not-allowed") {
           finish("denied");
         } else if (error === "no-speech") {
-          finish("noSpeech");
+          finish(noMatchStatus);
+        } else if (error === "language-not-supported" && session.lang === "uk-UA") {
+          finish("retryRussian");
         } else {
           finish(error === "network" ? "network" : "failed");
         }
       };
-      session.onend = () => finish("noSpeech");
+      session.onend = () => finish(noMatchStatus);
       session.start();
     } catch {
       const session = activeSession.current;

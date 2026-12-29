@@ -6,6 +6,7 @@ import { appendVoiceInput, formatVoiceInput } from "./voiceInput";
 describe("voice input", () => {
   it.each([
     ["Молоко 1,5 л запятая хлеб и сыр.", "Молоко 1,5 л, хлеб, сыр"],
+    ["Хлеб та молоко и сир", "Хлеб, молоко, сир"],
     ["Хліб та молоко і сир", "Хліб, молоко, сир"],
     ["Milk, bread, and orange juice!", "Milk, bread, orange juice"],
   ])("formats %s for the shopping parser", (speech, expected) => {

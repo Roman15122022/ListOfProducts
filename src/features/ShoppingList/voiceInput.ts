@@ -12,3 +12,10 @@ export const appendVoiceInput = (draft: string, products: string): string => {
   const separator = /[,;|]$/u.test(currentInput) ? " " : ", ";
   return currentInput + separator + products;
 };
+
+export const prepareKeyboardDraft = (input: string, originalDraft: string | null): string => {
+  if (originalDraft === null || !input.startsWith(originalDraft)) return input;
+
+  const products = formatVoiceInput(input.slice(originalDraft.length).replace(/^[,;\s]+/u, ""));
+  return products ? appendVoiceInput(originalDraft, products) : input;
+};

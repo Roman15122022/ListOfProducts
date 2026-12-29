@@ -59,6 +59,10 @@ export type AppCopy = {
     voice: {
       start: string;
       stop: string;
+      keyboard: string;
+      keyboardHint: string;
+      direct: string;
+      timeout: string;
       retryRussian: string;
       listening: string;
       denied: string;
@@ -341,6 +345,10 @@ const englishCopy: AppCopy = {
     addItems: "Add items",
     voice: {
       start: "Dictate items",
+      keyboard: "Open keyboard for dictation",
+      keyboardHint: "Tap the microphone on your keyboard.",
+      direct: "Dictate in app",
+      timeout: "Dictation timed out. Try the keyboard microphone.",
       stop: "Stop dictation",
       retryRussian: "Tap the microphone again to try Russian.",
       listening: "Listening…",
@@ -647,6 +655,10 @@ const ukrainianCopy: AppCopy = {
     addItems: "Додати товари",
     voice: {
       start: "Продиктувати товари",
+      keyboard: "Відкрити клавіатуру для диктування",
+      keyboardHint: "Натисніть мікрофон на клавіатурі.",
+      direct: "Диктувати в застосунку",
+      timeout: "Диктування не відповідає. Спробуйте мікрофон на клавіатурі.",
       stop: "Зупинити диктування",
       retryRussian: "Натисніть мікрофон ще раз, щоб продиктувати російською.",
       listening: "Слухаю…",

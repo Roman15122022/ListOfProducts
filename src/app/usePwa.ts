@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
 
+import { isIosDevice } from "../lib/isIosDevice";
 import type {
   AppInstallState,
   BeforeInstallPromptEvent,
@@ -18,10 +19,6 @@ const getInstalledState = (): boolean => {
     Boolean(navigatorWithStandalone.standalone)
   );
 };
-
-const isIosDevice = (): boolean =>
-  /iPad|iPhone|iPod/u.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 export const usePwa = () => {
   const [isOnline, setOnline] = useState(() => navigator.onLine);

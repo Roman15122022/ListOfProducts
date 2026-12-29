@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Apple,
@@ -40,6 +40,7 @@ import type {
   ShoppingSettings,
 } from "../../domain/types";
 import { formatQuantity, getLocaleForLanguage } from "../../lib/format";
+import { isIosDevice } from "../../lib/isIosDevice";
 import {
   getProductPriceStats,
   groupPriceObservationsByProduct,
@@ -55,7 +56,7 @@ import {
 } from "../../utils/shopping";
 
 import { useVoiceInput } from "./useVoiceInput";
-import { appendVoiceInput } from "./voiceInput";
+import { appendVoiceInput, prepareKeyboardDraft } from "./voiceInput";
 
 const categoryIcons: Record<string, LucideIcon> = {
   vegetables: Carrot,
@@ -370,11 +371,35 @@ export const AddItemBar = ({
   const [input, setInput] = useState("");
   const [isAdding, setAdding] = useState(false);
 
+  const inputReference = useRef<HTMLInputElement>(null);
+  const [keyboardDraft, setKeyboardDraft] = useState<string | null>(null);
   const inputLocale = getLocaleForLanguage(language);
   const voice = useVoiceInput((products) => {
     setInput((currentInput) => appendVoiceInput(currentInput, products));
   });
-  const voiceLabel = voice.listening ? copy.list.voice.stop : copy.list.voice.start;
+  const preferKeyboard = isIosDevice() && !voice.listening && voice.status !== "retryRussian";
+  const startLabel = preferKeyboard ? copy.list.voice.keyboard : copy.list.voice.start;
+  const voiceLabel = voice.listening ? copy.list.voice.stop : startLabel;
+  const showKeyboardHint = keyboardDraft === input && !voice.status;
+
+  const startDirectDictation = () => {
+    inputReference.current?.blur();
+    setKeyboardDraft(null);
+    voice.toggle(inputLocale);
+  };
+
+  const handleMicrophone = () => {
+    if (!preferKeyboard) {
+      startDirectDictation();
+      return;
+    }
+    voice.clearError();
+    const draft = prepareKeyboardDraft(input, keyboardDraft);
+    setInput(draft);
+    setKeyboardDraft(draft);
+    inputReference.current?.focus();
+    inputReference.current?.setSelectionRange(input.length, input.length);
+  };
 
   const submit = async () => {
     if (!input.trim() || isAdding || voice.listening) {
@@ -384,7 +409,8 @@ export const AddItemBar = ({
     setAdding(true);
 
     try {
-      await onAddText(input);
+      await onAddText(prepareKeyboardDraft(input, keyboardDraft));
+      setKeyboardDraft(null);
       setInput("");
       voice.clearError();
     } catch {
@@ -403,7 +429,7 @@ export const AddItemBar = ({
       }}
     >
       <div className="add-input-wrap">
-        {voice.supported ? (
+        {voice.supported || preferKeyboard ? (
           <button
             className="voice-button"
             type="button"
@@ -411,7 +437,7 @@ export const AddItemBar = ({
             title={voiceLabel}
             aria-pressed={voice.listening}
             disabled={isAdding}
-            onClick={() => voice.toggle(inputLocale)}
+            onClick={handleMicrophone}
           >
             {voice.listening ? <Square size={18} fill="currentColor" /> : <Mic size={21} />}
           </button>
@@ -419,6 +445,7 @@ export const AddItemBar = ({
           <ShoppingBasket size={19} aria-hidden="true" />
         )}
         <input
+          ref={inputReference}
           className="add-input"
           lang={inputLocale}
           value={input}
@@ -439,9 +466,22 @@ export const AddItemBar = ({
       >
         {isAdding ? <RefreshCw size={20} className="spin" /> : <Plus size={23} />}
       </button>
-      <span className="voice-status" role="status">
-        {voice.status && copy.list.voice[voice.status]}
-      </span>
+      <div className="voice-feedback">
+        <span className="voice-status" role="status">
+          {voice.status && copy.list.voice[voice.status]}
+          {showKeyboardHint && copy.list.voice.keyboardHint}
+        </span>
+        {showKeyboardHint && voice.supported && (
+          <button
+            className="small-button voice-direct"
+            type="button"
+            disabled={isAdding}
+            onClick={startDirectDictation}
+          >
+            {copy.list.voice.direct}
+          </button>
+        )}
+      </div>
     </form>
   );
 };

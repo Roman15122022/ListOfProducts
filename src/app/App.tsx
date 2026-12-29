@@ -54,6 +54,8 @@ import type {
 import { getCurrentShoppingListId, getPriceReferenceUnit, runAsyncAction } from "../utils/shopping";
 import { usePwa } from "./usePwa";
 
+const Assistant = lazy(() => import("../features/Assistant"));
+
 const PantryRecipesScreen = lazy(async () => {
   const pantryRecipesModule = await import("../features/PantryRecipes");
   return { default: pantryRecipesModule.PantryRecipesScreen };
@@ -141,6 +143,7 @@ export const App = () => {
   );
   const [isShoppingModeOpen, setShoppingModeOpen] = useState(false);
   const [showBoughtInShoppingMode, setShowBoughtInShoppingMode] = useState(false);
+  const [replacement, setReplacement] = useState<ShoppingItem>();
   const [selectedItem, setSelectedItem] = useState<ShoppingItem | null>(null);
   const [priceTargetItem, setPriceTargetItem] = useState<PriceEntryTarget | null>(null);
   const [isBudgetDialogOpen, setBudgetDialogOpen] = useState(false);
@@ -349,6 +352,7 @@ export const App = () => {
   }, [activeScreen, copy, language]);
 
   const selectScreen = (screenId: ScreenId) => {
+    if (screenId !== "assistant") setReplacement(undefined);
     const targetPath = navigationItems.find((item) => item.id === screenId)?.path ?? "/";
     navigate(targetPath);
   };
@@ -633,6 +637,8 @@ export const App = () => {
                   priceObservations={priceObservations}
                   budgetSummary={currentBudgetSummary}
                   onAddText={handleAddText}
+                  onAddPicks={handleAddRecipeIngredients}
+                  onAssistant={() => selectScreen("assistant")}
                   onToggleItem={handleToggleItem}
                   onClearBought={() => runAsyncAction(handleClearBought())}
                   onClearList={() => setPendingClearList(true)}
@@ -641,6 +647,21 @@ export const App = () => {
                   onOpenCategory={(item) => setSelectedItem(item)}
                   onOpenBudget={() => setBudgetDialogOpen(true)}
                   onReviewBudget={() => setBudgetReviewOpen(true)}
+                />
+              )}
+              {activeScreen === "assistant" && (
+                <Assistant
+                  initialTask={replacement ? "swap" : "shopping"}
+                  target={replacement}
+                  items={currentListItems}
+                  onAdd={handleAddRecipeIngredients}
+                  onStock={handleAddPantryItems}
+                  onOpen={selectScreen}
+                  onReplace={async (original, product) => {
+                    await useShoppingStore.getState().replaceProduct(original, product);
+                    setReplacement(undefined);
+                    showToast(copy.toasts.itemUpdated);
+                  }}
                 />
               )}
               {activeScreen === "pantry" && (
@@ -705,6 +726,12 @@ export const App = () => {
       {selectedItem && (
           <CategoryDialog
             item={selectedItem}
+            onReplace={() => {
+              setReplacement(selectedItem);
+              setSelectedItem(null);
+              setShoppingModeOpen(false);
+              selectScreen("assistant");
+            }}
             categories={categories}
             currency={selectedItemCurrency}
             priceStats={selectedItemPriceStats}

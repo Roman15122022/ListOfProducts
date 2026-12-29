@@ -41,6 +41,7 @@ export const CategoryDialog = ({
   onDelete,
   onUpdate,
   onAddPrice,
+  onReplace,
 }: {
   item: ShoppingItem;
   categories: ShoppingCategory[];
@@ -51,6 +52,7 @@ export const CategoryDialog = ({
   onDelete: () => Promise<void>;
   onUpdate: (changes: ShoppingItemUpdate) => Promise<void>;
   onAddPrice: () => void;
+  onReplace: () => void;
 }) => {
   const { copy, language } = useLocalization();
   const [name, setName] = useState(item.name);
@@ -162,6 +164,11 @@ export const CategoryDialog = ({
             </span>
           </label>
         </div>
+        {!item.isBought && (
+          <button type="button" className="small-button item-swap" disabled={isSaving} onClick={onReplace}>
+            {language === "uk" ? "Чим замінити?" : "Find a substitute"}
+          </button>
+        )}
         {showPrices && (
           <>
             <div className="dialog-section">

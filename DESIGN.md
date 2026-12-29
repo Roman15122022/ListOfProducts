@@ -250,7 +250,7 @@ Fields have minimum height (48px), padding (0 12px), line-strong border, surface
 
 ### Navigation
 
-Mobile has four equally sized destinations with (52px) minimum item height and (21px) icons. Active destinations use accent-soft/accent-ink and stronger weight. Desktop destinations use minimum height (48px), left alignment and (13px) labels. The selected destination retains `aria-current="page"`.
+Mobile has five equally sized destinations with (52px) minimum item height and (21px) icons. Active destinations use accent-soft/accent-ink and stronger weight. Desktop destinations use minimum height (48px), left alignment and (13px) labels. The selected destination retains `aria-current="page"`.
 
 ### Shopping row and progress
 

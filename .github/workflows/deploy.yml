@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_MEALDB_API_KEY: ${{ vars.MEALDB_API_KEY }}
+      VITE_ASSISTANT_URL: ${{ vars.ASSISTANT_URL }}
       VITE_BASE_PATH: /ListOfProducts/
     steps:
       - name: Checkout

@@ -107,6 +107,7 @@ export interface ShoppingStoreState {
   deleteItems: (itemIds: string[]) => Promise<ShoppingItem[]>;
   restoreItem: (item: ShoppingItem) => Promise<void>;
   restoreItems: (items: ShoppingItem[]) => Promise<void>;
+  replaceProduct: (original: ShoppingItem, product: ShoppingItemInput) => Promise<void>;
   updateItem: (itemId: string, changes: ShoppingItemUpdate) => Promise<ShoppingItem | null>;
   updateItemQuantities: (quantities: Record<string, number>) => Promise<ShoppingItem[]>;
   setItemNecessity: (
@@ -1361,6 +1362,36 @@ export const useShoppingStore = create<ShoppingStoreState>((set, get) => {
       runWithError(async () => {
         await ensureReady();
         await restoreShoppingItems(items);
+        await sync();
+      }),
+
+    replaceProduct: async (original, product) =>
+      runWithError(async () => {
+        await ensureReady();
+        const { items, categories, productMemory, shoppingListMeta } = shoppingDatabase;
+        await shoppingDatabase.transaction("rw", [items, categories, productMemory, shoppingListMeta], async () => {
+          const current = await items.get(original.id);
+          const normalizedName = normalizeProductName(product.name);
+          if (!current || current.isBought || current.updatedAt !== original.updatedAt || !normalizedName) {
+            throw new Error("Product changed");
+          }
+          const siblings = await items.where("shoppingListId").equals(current.shoppingListId).toArray();
+          if (siblings.some(item => !item.isBought && getCanonicalProductName(item.name) === getCanonicalProductName(product.name))) {
+            throw new Error("Already listed");
+          }
+          const updatedAt = Date.now();
+          await items.put({
+            ...current,
+            name: getDisplayName(product.name),
+            normalizedName,
+            quantity: normalizeQuantity(product.quantity),
+            unit: normalizeShoppingUnit(product.unit) ?? "pcs",
+            categoryId: await getAvailableCategoryId(normalizedName, await categories.toArray()),
+            price: undefined,
+            updatedAt,
+          });
+          await shoppingListMeta.update(current.shoppingListId, { updatedAt });
+        });
         await sync();
       }),
 

@@ -3,6 +3,7 @@ import {
   ListChecks,
   Refrigerator,
   Settings,
+  Sparkles,
 } from "lucide-react";
 
 import type { NavigationItem, ScreenId } from "../types/app";
@@ -10,6 +11,7 @@ import type { NavigationItem, ScreenId } from "../types/app";
 export const navigationItems: NavigationItem[] = [
   { id: "list", icon: ListChecks, path: "/" },
   { id: "pantry", icon: Refrigerator, path: "/pantry" },
+  { id: "assistant", icon: Sparkles, path: "/assistant" },
   { id: "history", icon: History, path: "/history" },
   { id: "settings", icon: Settings, path: "/settings" },
 ];

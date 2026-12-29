@@ -14,3 +14,5 @@ coverage
 .impeccable/decisions/
 .impeccable/questions/
 .impeccable/hook.cache.json
+worker/.dev.vars*
+worker/.wrangler/

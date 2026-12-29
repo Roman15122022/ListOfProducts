@@ -975,7 +975,7 @@ button:disabled {
   z-index: 20;
   display: grid;
   min-height: calc(72px + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(86px, 1.2fr);
   align-items: start;
   gap: 2px;
   padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
@@ -2526,7 +2526,7 @@ button {
   }
   .bottom-nav {
     padding-inline: 4px;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(88px, 1.2fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(82px, 1.2fr);
   }
 }
 
@@ -2589,4 +2589,71 @@ button {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+}
+
+.item-swap {
+  margin-top: 16px;
+}
+
+.quick-picks {
+  padding: 8px var(--panel-padding);
+}
+
+.quick-picks header,
+.quick-picks > div,
+.quick-picks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-picks header {
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 4px;
+}
+
+.quick-picks h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.quick-picks > div {
+  border-top: 1px solid var(--line);
+}
+
+.quick-picks > div button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--muted);
+}
+
+.quick-picks > div button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 12px 0;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.quick-picks svg {
+  flex-shrink: 0;
+  color: var(--accent-ink);
+}
+
+.quick-picks small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.quick-picks + .section-panel:has(.empty-state) {
+  display: none;
 }

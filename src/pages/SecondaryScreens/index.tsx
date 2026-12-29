@@ -177,6 +177,16 @@ export const SettingsScreen = ({
                 }
               />
             </SettingLine>
+            <SettingLine
+              title={language === "uk" ? "Швидкі підказки" : "Quick suggestions"}
+              description={language === "uk" ? "На основі покупок на цьому пристрої" : "From purchase history on this device"}
+            >
+              <Toggle
+                label={language === "uk" ? "Швидкі підказки" : "Quick suggestions"}
+                checked={settings.enableAiSuggestions}
+                onChange={() => runAsyncAction(onUpdateSettings({ enableAiSuggestions: !settings.enableAiSuggestions }))}
+              />
+            </SettingLine>
             <SettingLine title={copy.settings.showPrices} description={copy.settings.showPricesDescription}>
               <Toggle
                 label={copy.settings.showPrices}

@@ -1566,7 +1566,7 @@ button:disabled {
 .toast-region {
   position: fixed;
   right: 14px;
-  bottom: calc(89px + env(safe-area-inset-bottom));
+  bottom: calc(88px + env(safe-area-inset-bottom));
   left: 14px;
   z-index: 30;
   display: flex;
@@ -1575,7 +1575,11 @@ button:disabled {
 }
 
 .toast-region.above-add-bar {
-  bottom: calc(154px + env(safe-area-inset-bottom));
+  bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+:where(body:has(.voice-status:not(:empty))) .toast-region.above-add-bar {
+  bottom: calc(236px + env(safe-area-inset-bottom));
 }
 
 .toast-stack {
@@ -2265,12 +2269,6 @@ button {
 .shop-progress {
   padding: 20px;
   margin-bottom: 16px;
-}
-.toast-region {
-  bottom: calc(88px + env(safe-area-inset-bottom));
-}
-.toast-region.above-add-bar {
-  bottom: calc(160px + env(safe-area-inset-bottom));
 }
 .budget-summary.compact {
   margin-bottom: 16px;

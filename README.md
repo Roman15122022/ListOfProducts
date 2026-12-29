@@ -33,7 +33,13 @@
 
 - Для локальной разработки задайте `GEMINI_API_KEY` в `.env.local` и перезапустите
   `npm run dev` на localhost. Модель можно менять через `GEMINI_MODEL`.
-- Для GitHub Pages разверните отдельный Worker из `worker/wrangler.toml`,
+- GitHub Pages использует Vercel-проект `listofproducts-assistant`. Для обновления
+  функции создайте отдельный пустой каталог, скопируйте туда `worker/vercel.json`,
+  создайте `package.json` с `{"type":"module","private":true}` и из корня репозитория
+  выполните `node_modules/.bin/esbuild worker/vercel.mjs --bundle --platform=node --format=esm --outfile=<каталог>/api/assistant.mjs`.
+  В этом каталоге выполните `vercel link --project listofproducts-assistant`
+  и `vercel deploy --prod`. Секреты `GEMINI_API_KEY` и `ASSISTANT_PASSWORD` хранятся в Vercel Production.
+- Для другого адреса можно развернуть отдельный Worker из `worker/wrangler.toml`,
   указав точный `APP_ORIGIN` без пути. Задайте секреты Worker `GEMINI_API_KEY`
   и `ASSISTANT_PASSWORD` (отдельный длинный случайный код).
   Укажите HTTPS-адрес Worker в переменной репозитория `ASSISTANT_URL`

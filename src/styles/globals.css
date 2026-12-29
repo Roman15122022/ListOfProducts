@@ -1,4 +1,10 @@
 :root {
+  --page-gutter: 20px;
+  --panel-padding: 16px;
+  --radius-panel: 16px;
+  --radius-control: 12px;
+  --radius-field: 10px;
+  --radius-inner: 8px;
   color-scheme: light;
   --canvas: #f6f5f9;
   --surface: #ffffff;
@@ -88,12 +94,12 @@ select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 #root {
@@ -103,7 +109,7 @@ button:disabled {
 
 .app-shell {
   min-height: 100svh;
-  padding: max(24px, env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));
+  padding: max(24px, env(safe-area-inset-top)) var(--page-gutter) calc(100px + env(safe-area-inset-bottom));
 }
 
 .app-frame {
@@ -137,7 +143,7 @@ button:disabled {
   height: 40px;
   flex: 0 0 40px;
   place-items: center;
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   color: var(--on-accent);
   background: var(--accent);
 }
@@ -171,7 +177,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   transition: background 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
 
@@ -255,7 +261,7 @@ button:disabled {
 .panel {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
@@ -268,8 +274,8 @@ button:disabled {
 }
 
 .list-screen {
-  gap: 18px;
-  padding-bottom: 82px;
+  gap: 20px;
+  padding-bottom: 84px;
 }
 
 .overview-panel {
@@ -348,7 +354,7 @@ button:disabled {
   margin-top: 20px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--ink);
   background: var(--surface);
 }
@@ -459,7 +465,7 @@ button:disabled {
   margin-top: 12px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
@@ -470,7 +476,7 @@ button:disabled {
   min-height: 46px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: transparent;
   color: var(--ink);
   font-size: 14px;
@@ -543,7 +549,7 @@ button:disabled {
 }
 
 .category-section + .category-section {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .category-heading {
@@ -551,14 +557,14 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 6px 10px;
+  padding: 0 4px 4px;
 }
 
 .category-name {
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
@@ -582,7 +588,7 @@ button:disabled {
   height: 28px;
   flex: 0 0 28px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
@@ -657,12 +663,12 @@ button:disabled {
   display: grid;
   min-width: 0;
   min-height: 60px;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 5px 6px;
+  padding: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   color: inherit;
   background: transparent;
   text-align: left;
@@ -739,7 +745,7 @@ button:disabled {
   height: 44px;
   place-items: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   color: var(--muted);
   background: transparent;
 }
@@ -752,19 +758,19 @@ button:disabled {
 .item-row.shop-item {
   min-height: 80px;
   grid-template-columns: minmax(0, 1fr) 46px;
-  padding: 7px 2px;
+  padding: 8px 2px;
 }
 
 .item-row.shop-item .item-toggle-area {
   min-height: 66px;
   grid-template-columns: 50px minmax(0, 1fr);
-  gap: 11px;
+  gap: 12px;
 }
 
 .item-row.shop-item .item-checkbox {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
 }
 
 .item-row.shop-item .item-name {
@@ -793,7 +799,7 @@ button:disabled {
   height: 64px;
   margin: 0 auto 20px;
   place-items: center;
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
@@ -823,18 +829,36 @@ button:disabled {
   margin-top: 18px;
 }
 
+.list-screen::after {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 11;
+  height: calc(164px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--canvas) 24px);
+  pointer-events: none;
+  content: "";
+}
+
+.list-screen:has(.voice-status:not(:empty))::after {
+  height: calc(220px + env(safe-area-inset-bottom));
+}
+
+.list-screen:has(.voice-status:not(:empty)) {
+  padding-bottom: 160px;
+}
+
 .add-bar {
   position: fixed;
-  right: 16px;
+  right: var(--page-gutter);
   bottom: calc(84px + env(safe-area-inset-bottom));
-  left: 16px;
+  left: var(--page-gutter);
   z-index: 12;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 48px;
   gap: 8px;
-  padding: 7px;
+  padding: 8px;
   border: 0;
-  border-radius: 16px;
+  border-radius: calc(var(--radius-control) + 8px);
   background: var(--surface);
   box-shadow: var(--elevation);
 }
@@ -843,23 +867,24 @@ button:disabled {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
-  padding: 0 4px 0 10px;
+  gap: 12px;
+  padding-right: 4px;
 }
 
 .add-input-wrap > svg {
+  margin-left: 8px;
   flex: 0 0 auto;
   color: var(--accent);
 }
 
 .voice-button {
   display: grid;
-  flex: 0 0 44px;
-  height: 44px;
-  margin-left: -8px;
+  flex: 0 0 48px;
+  height: 48px;
+  padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
@@ -910,6 +935,17 @@ button:disabled {
   font-weight: 450;
 }
 
+@supports selector(:has(*)) {
+  .add-bar:has(.add-input:focus) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .add-input:focus {
+    outline: none;
+  }
+}
+
 .add-input::placeholder {
   color: var(--muted);
   font-size: 14px;
@@ -922,12 +958,12 @@ button:disabled {
   height: 48px;
   place-items: center;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--on-accent);
   background: var(--accent);
 }
 
-.add-submit:hover {
+.add-submit:enabled:hover {
   background: var(--accent-hover);
 }
 
@@ -942,7 +978,7 @@ button:disabled {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 2px;
-  padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -951,10 +987,10 @@ button:disabled {
   display: grid;
   min-height: 52px;
   place-items: center;
-  gap: 5px;
-  padding: 7px 2px;
+  gap: 4px;
+  padding: 8px 2px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: transparent;
   font-size: 10px;
@@ -975,7 +1011,7 @@ button:disabled {
 
 .screen-heading {
   overflow: visible;
-  padding: 0 0 4px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1007,7 +1043,7 @@ button:disabled {
 
 .settings-card,
 .history-card {
-  padding: 22px;
+  padding: var(--panel-padding);
 }
 
 .setting-line,
@@ -1035,7 +1071,7 @@ button:disabled {
 }
 
 .setting-group-title {
-  margin: 6px 0 10px 2px;
+  margin: 0 0 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 650;
@@ -1044,11 +1080,12 @@ button:disabled {
 }
 
 .settings-card {
-  padding: 0 20px;
+  padding: 0 var(--panel-padding);
 }
 
 .setting-line {
   min-height: 80px;
+  padding-block: 16px;
   align-items: center;
 }
 
@@ -1081,16 +1118,16 @@ button:disabled {
   overflow: hidden;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--surface-subtle);
 }
 
 .segment {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 9px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-inner);
   color: var(--muted);
   background: transparent;
   font-size: 11px;
@@ -1108,7 +1145,7 @@ button:disabled {
 }
 
 .language-segment {
-  min-width: 40px;
+  min-width: 44px;
 }
 
 .switch {
@@ -1176,10 +1213,10 @@ button:disabled {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 6px 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   color: var(--muted);
   background: var(--accent-soft);
   font-size: 12px;
@@ -1205,10 +1242,10 @@ button:disabled {
 .muted-banner {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 13px;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: var(--accent-soft);
   font-size: 13px;
@@ -1236,7 +1273,7 @@ button:disabled {
   max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   box-shadow: var(--elevation);
 }
@@ -1262,15 +1299,15 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 9px;
+  gap: 8px;
   margin-top: 20px;
 }
 
 .dialog-form,
 .dialog-section {
   display: grid;
-  gap: 14px;
-  margin-top: 18px;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .dialog-section + .dialog-section {
@@ -1309,7 +1346,7 @@ button:disabled {
   min-height: 48px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   color: var(--ink);
   background: var(--surface);
   font: inherit;
@@ -1321,7 +1358,7 @@ button:disabled {
 .field-select:focus {
   border-color: var(--accent);
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .item-setting-line {
@@ -1483,7 +1520,7 @@ button:disabled {
   min-height: 0;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: max(20px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
   background: var(--canvas);
   scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
@@ -1553,7 +1590,7 @@ button:disabled {
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--surface);
   background: var(--ink);
   box-shadow: var(--elevation);
@@ -1568,7 +1605,7 @@ button:disabled {
   margin: -6px -6px -6px 4px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   color: var(--surface);
   background: transparent;
   font-size: 12px;
@@ -1602,20 +1639,20 @@ button:disabled {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
 .pantry-tabs button {
   display: inline-flex;
   min-width: 0;
-  min-height: 47px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 7px 10px;
+  gap: 8px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   color: var(--muted);
   background: transparent;
   font-size: 13px;
@@ -1641,7 +1678,7 @@ button:disabled {
 
 .pantry-panel,
 .recipe-search-panel {
-  padding: 22px;
+  padding: var(--panel-padding);
 }
 
 .pantry-section-title {
@@ -1673,8 +1710,8 @@ button:disabled {
 
 .pantry-add-form {
   display: grid;
-  gap: 7px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .pantry-add-form > label {
@@ -1707,11 +1744,16 @@ button:disabled {
   text-align: center;
 }
 
-.pantry-empty-state {
-  margin-top: 22px;
-  border: 1px dashed var(--line);
-  border-radius: 13px;
-  background: var(--surface-subtle);
+.recipe-search-panel > .recipe-inline-state {
+  border: 0;
+  border-radius: 0;
+}
+
+.pantry-empty-state,
+.recipe-search-panel > .recipe-inline-state {
+  margin-top: 24px;
+  padding: 24px 8px 8px;
+  border-top: 1px solid var(--line);
 }
 
 .pantry-empty-state > span,
@@ -1720,14 +1762,14 @@ button:disabled {
   width: 50px;
   height: 50px;
   place-items: center;
-  border-radius: 15px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: var(--accent-soft);
 }
 
 .pantry-empty-state h3,
 .recipe-inline-state h3 {
-  margin: 13px 0 0;
+  margin: 12px 0 0;
   color: var(--ink);
   font-size: 16px;
 }
@@ -1742,7 +1784,7 @@ button:disabled {
 }
 
 .recipe-inline-state .button {
-  margin-top: 15px;
+  margin-top: 16px;
 }
 
 .pantry-category-list {
@@ -1791,7 +1833,7 @@ button:disabled {
   gap: 12px;
   padding: 4px 4px 4px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: var(--surface);
 }
 
@@ -1835,7 +1877,7 @@ button:disabled {
   display: grid;
   gap: 10px;
   margin-top: 20px;
-  padding-top: 17px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
@@ -1859,7 +1901,7 @@ button:disabled {
 .recipe-health-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .recipe-choice-chips button,
@@ -1933,8 +1975,8 @@ button:disabled {
   right: 12px;
   bottom: 12px;
   z-index: 1;
-  padding: 7px 10px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-inner);
   color: var(--ink);
   background: var(--surface);
   font-size: 11px;
@@ -2002,7 +2044,7 @@ button:disabled {
 
 .recipe-review-list {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   margin-top: 18px;
 }
 
@@ -2013,9 +2055,9 @@ button:disabled {
   min-height: 55px;
   align-items: center;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--surface-subtle);
   cursor: pointer;
 }
@@ -2089,7 +2131,7 @@ button:disabled {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin-top: 13px;
   color: var(--ink);
   font-size: 12px;
@@ -2164,7 +2206,7 @@ button:disabled {
   min-height: 32px;
   align-items: center;
   gap: 5px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
   color: var(--warning);
   background: var(--warning-soft);
@@ -2190,16 +2232,6 @@ a {
 button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-}
-button:disabled {
-  opacity: 0.55;
-}
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.add-input:focus-visible {
-  outline-offset: 0;
 }
 .recipe-choice-chips button.is-selected, .recipe-health-chips button.is-selected {
   border-color: var(--accent);
@@ -2250,10 +2282,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .recipe-choice-chips button, .recipe-health-chips button {
   min-height: 44px;
-}
-.pantry-empty-state {
-  background: var(--surface-subtle);
-  border-color: var(--line-strong);
 }
 .recipe-filter-block {
   border-color: var(--line);
@@ -2327,6 +2355,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
+  :root {
+    --panel-padding: 24px;
+  }
   .app-shell {
     padding: 0;
   }
@@ -2390,7 +2421,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     min-height: calc(100dvh - 164px);
     margin: 0 auto;
   }
-  .list-screen {
+  .list-screen::after {
+    display: none;
+  }
+  .list-screen,
+  .list-screen:has(.voice-status:not(:empty)) {
     padding-bottom: 0;
   }
   .add-bar {
@@ -2487,33 +2522,36 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   }
 }
 
+@media (max-width: 350px) {
+  .pantry-tabs button > svg {
+    display: none;
+  }
+  .bottom-nav {
+    padding-inline: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(88px, 1.2fr);
+  }
+}
+
 @media (max-width: 389px) {
-  .app-shell {
-    padding-right: 12px;
-    padding-left: 12px;
+  :root {
+    --page-gutter: 16px;
   }
   .page-title, .screen-heading h1 {
     font-size: 27px;
   }
-  .section-panel {
-    padding-right: 8px;
-    padding-left: 8px;
-  }
   .item-toggle-area {
-    gap: 9px;
+    gap: 8px;
     padding-right: 0;
   }
-  .settings-card {
-    padding: 0 14px;
-  }
   .setting-line {
-    gap: 10px;
+    gap: 8px;
   }
 }
 
 @media (max-width: 599px) {
   .shopping-mode-head {
     flex-wrap: wrap;
+    margin-bottom: 16px;
   }
   .mode-actions {
     width: 100%;
@@ -2526,6 +2564,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   }
   .setting-line:has(.segmented-control) .setting-line-copy {
     flex-basis: 100%;
+  }
+  .pantry-tabs {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .pantry-tabs button {
+    gap: 6px;
+    padding-inline: 4px;
   }
   .pantry-recipes-heading h1 {
     font-size: 28px;

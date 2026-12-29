@@ -212,9 +212,9 @@ The type is compact and practical. Shopping names carry more weight than quantit
 
 ## Layout
 
-Mobile is the base layout. The shell has horizontal gutters (20px), reduced to (12px) below (390px), and safe-area padding. Body `min-width: 0` allows classic scrollbars at narrow widths. Screen sections use a (24px) gap; common internal spacings are (8px), (12px), (16px), (20px) and (24px), with component-specific steps retained in the frontmatter rather than forcing a new scale.
+Mobile is the base layout. The shell has horizontal gutters (20px), reduced to (16px) below (390px), and safe-area padding. Body `min-width: 0` allows classic scrollbars at narrow widths. Screen sections use a (24px) gap; common internal spacings are (8px), (12px), (16px), (20px) and (24px), with component-specific steps retained in the frontmatter rather than forcing a new scale.
 
-The composer is fixed (16px) from each side and (84px + safe-area inset) above the bottom. Its (48px) controls plus (7px) vertical padding produce a (62px) bar. Five bottom destinations sit in a fixed navigation strip with minimum height (72px + safe-area inset). List bottom padding and toast positioning leave room for these controls.
+The composer is fixed at the page gutters and (84px + safe-area inset) above the bottom. Its (48px) controls plus (8px) vertical padding produce a (64px) bar. Four bottom destinations sit in a fixed navigation strip with minimum height (72px + safe-area inset). List bottom padding and toast positioning leave room for these controls.
 
 At width at least (900px) **and** height at least (600px), the shell becomes a two-column frame capped at (1440px), with a sticky (232px) navigation rail and workspace padding (24px 40px 48px). The content is capped at (960px); bottom navigation is hidden and the composer becomes sticky at (16px) with no shadow. Short windows keep mobile navigation.
 
@@ -228,7 +228,7 @@ Borders and subtle tonal layers define ordinary panels. Floating UI uses one sha
 
 ## Shapes
 
-Soft squares organize the interface: panel/dialog/composer corners (16px), standard buttons/navigation (12px), fields (10px), purchase boxes (9px) and progress tracks (3px). Recipe-filter chips use a pill shape (999px). Dividers are normally (1px); unchecked purchase-box strokes are (1.5px).
+Soft squares organize the interface: panel/dialog corners (16px), composer corners (20px), standard buttons/navigation (12px), fields (10px), purchase boxes (9px) and progress tracks (3px). Recipe-filter chips use a pill shape (999px). Dividers are normally (1px); unchecked purchase-box strokes are (1.5px).
 
 ## Components
 
@@ -242,11 +242,11 @@ Recipe filters have minimum height (44px), padding (7px 11px), a line border and
 
 ### Cards / Containers
 
-The shared panel uses surface fill, line border and corners (16px). Shopping sections use padding (16px 12px), increasing to (24px) on desktop; narrow widths reduce horizontal padding to (8px). Other content cards commonly use (22px). Headings remain unboxed.
+The shared panel uses surface fill, line border and corners (16px). Shopping sections use padding (16px 12px), increasing to (24px) on desktop. Content cards use (16px) on mobile and (24px) on desktop. Headings remain unboxed.
 
 ### Inputs / Fields
 
-Fields have minimum height (48px), padding (0 12px), line-strong border, surface fill and (10px) corners. Focus changes the border to accent and adds an accent outline. Carets use accent; placeholders use muted at full opacity. Visible labels and contextual errors remain part of each form.
+Fields have minimum height (48px), padding (0 12px), line-strong border, surface fill and (10px) corners. Focus uses a single inset accent outline (2px). Carets use accent; placeholders use muted at full opacity. Visible labels and contextual errors remain part of each form.
 
 ### Navigation
 
@@ -258,7 +258,7 @@ Shopping rows have minimum height (76px), growing to (80px) on desktop, with sep
 
 ### Focus and motion
 
-Keyboard focus uses an accent outline (2px), normally offset (3px); fields additionally keep their focus border, and custom checkbox focus is transferred to its visible control. Composer input focus has offset (0). Buttons, navigation, purchase checks and progress share transitions (200ms) using `cubic-bezier(0.16, 1, 0.3, 1)`. Loading skeletons use (1.2s) alternate shimmer and loading icons spin over (850ms). Under reduced motion, scrolling becomes immediate and animation/transition durations become (0.01ms) with one animation iteration.
+Keyboard focus uses an accent outline (2px), normally offset (3px); fields additionally keep their focus border, and custom checkbox focus is transferred to its visible control. Composer input focus surrounds the whole bar with an inset accent outline (2px). Buttons, navigation, purchase checks and progress share transitions (200ms) using `cubic-bezier(0.16, 1, 0.3, 1)`. Loading skeletons use (1.2s) alternate shimmer and loading icons spin over (850ms). Under reduced motion, scrolling becomes immediate and animation/transition durations become (0.01ms) with one animation iteration.
 
 ### Identity assets
 

@@ -59,7 +59,7 @@ export type AppCopy = {
     voice: {
       start: string;
       stop: string;
-      language: string;
+      retryRussian: string;
       listening: string;
       denied: string;
       failed: string;
@@ -342,7 +342,7 @@ const englishCopy: AppCopy = {
     voice: {
       start: "Dictate items",
       stop: "Stop dictation",
-      language: "Dictation language",
+      retryRussian: "Tap the microphone again to try Russian.",
       listening: "Listening…",
       denied: "Allow microphone and speech recognition access.",
       failed: "Dictation unavailable. Try keyboard input.",
@@ -648,7 +648,7 @@ const ukrainianCopy: AppCopy = {
     voice: {
       start: "Продиктувати товари",
       stop: "Зупинити диктування",
-      language: "Мова диктування",
+      retryRussian: "Натисніть мікрофон ще раз, щоб продиктувати російською.",
       listening: "Слухаю…",
       denied: "Дозвольте доступ до мікрофона та розпізнавання мовлення.",
       failed: "Диктування недоступне. Скористайтеся клавіатурою.",

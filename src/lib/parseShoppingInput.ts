@@ -258,7 +258,7 @@ const parseKnownProductSequence = (
     return completeItem ? [completeItem] : null;
   }
 
-  const tokens = cleanedSegment.split(" ");
+  const tokens = cleanedSegment.split(" ").filter((token) => !/^(?:и|і|й|та)$/iu.test(token));
   const cachedSegmentations = new Map<number, SpaceSegmentation | null>();
 
   const findSegmentation = (startIndex: number): SpaceSegmentation | null => {

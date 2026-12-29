@@ -167,23 +167,6 @@ export const groupItems = (
     );
 };
 
-export const getFrequentProducts = (events: PurchaseEvent[]): string[] => {
-  const countByName = new Map<string, { name: string; count: number }>();
-
-  for (const event of events) {
-    const knownProduct = countByName.get(event.normalizedName);
-    countByName.set(event.normalizedName, {
-      name: event.itemName,
-      count: (knownProduct?.count ?? 0) + 1,
-    });
-  }
-
-  return [...countByName.values()]
-    .sort((firstItem, secondItem) => secondItem.count - firstItem.count)
-    .slice(0, 5)
-    .map((item) => item.name);
-};
-
 export const getHistoryGroups = (
   events: PurchaseEvent[],
   language: DisplayLanguage,

@@ -653,6 +653,7 @@ const isShoppingSettings = (value: unknown): value is ImportedShoppingSettings =
   (value.language === "ru" || value.language === "uk" || value.language === "en") &&
   typeof value.hideBoughtItems === "boolean" &&
   typeof value.groupByCategory === "boolean" &&
+  (value.showPrices === undefined || typeof value.showPrices === "boolean") &&
   typeof value.enableAiSuggestions === "boolean" &&
   typeof value.enableLocalMlTraining === "boolean" &&
   (value.recipeDiet === undefined || isRecipeDietLabel(value.recipeDiet)) &&

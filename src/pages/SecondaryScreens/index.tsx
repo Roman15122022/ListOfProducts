@@ -1,6 +1,5 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useRef, type ChangeEvent, type ReactNode } from "react";
 import {
-  BellRing,
   FileDown,
   FileUp,
   History,
@@ -8,9 +7,6 @@ import {
   Moon,
   PanelTopOpen,
   Pencil,
-  Plus,
-  ShoppingBasket,
-  Sparkles,
   Sun,
   Trash2,
   Wallet,
@@ -24,175 +20,25 @@ import type {
   PriceObservation,
   PurchaseEvent,
   ShoppingSettings,
-  ShoppingTemplate,
   ThemePreference,
 } from "../../domain/types";
 import { formatQuantity, formatTime } from "../../lib/format";
-import { getLocalizedStarterTemplate, type DisplayLanguage } from "../../lib/localization";
+import type { DisplayLanguage } from "../../lib/localization";
 import { getActualListTotal } from "../../pricing";
 import type { AppInstallState, ShoppingSettingsUpdate } from "../../types/app";
 import {
   formatMinorCurrency,
-  getFrequentProducts,
   getHistoryGroups,
   runAsyncAction,
 } from "../../utils/shopping";
 
-export const SuggestionsScreen = ({
-  templates,
-  purchaseEvents,
-  isEnabled,
-  onAddText,
-  onApplyTemplate,
-  onOpenSettings,
-}: {
-  templates: ShoppingTemplate[];
-  purchaseEvents: PurchaseEvent[];
-  isEnabled: boolean;
-  onAddText: (input: string) => Promise<void>;
-  onApplyTemplate: (template: ShoppingTemplate) => Promise<void>;
-  onOpenSettings: () => void;
-}) => {
-  const { copy, language } = useLocalization();
-  const frequentProducts = getFrequentProducts(purchaseEvents);
-  const hasPurchaseHistory = frequentProducts.length > 0;
-  const shownProducts =
-    hasPurchaseHistory
-      ? frequentProducts
-      : copy.quickProducts.map((item) => item.split(" ")[0]);
-  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
-  const breakfastTemplate =
-    templates.find((template) => template.id === "starter-breakfast") ?? templates[0];
-  const localizedBreakfastTemplate = breakfastTemplate
-    ? getLocalizedStarterTemplate(breakfastTemplate, language)
-    : undefined;
-
-  const toggleSelectedProduct = (product: string) => {
-    setSelectedProducts((currentProducts) =>
-      currentProducts.includes(product)
-        ? currentProducts.filter((currentProduct) => currentProduct !== product)
-        : [...currentProducts, product],
-    );
-  };
-
-  const addSelectedProducts = async () => {
-    if (selectedProducts.length === 0) {
-      return;
-    }
-
-    await onAddText(selectedProducts.join(", "));
-    setSelectedProducts([]);
-  };
-
-  return (
-    <div className="secondary-screen">
-      <section className="screen-heading panel">
-        <h1>{copy.suggestions.title}</h1>
-        <p>{copy.suggestions.subtitle}</p>
-      </section>
-      {!isEnabled ? (
-        <section className="panel empty-state">
-          <div className="empty-state-inner">
-            <div className="empty-icon">
-              <Sparkles size={27} />
-            </div>
-            <h2>{copy.suggestions.disabledTitle}</h2>
-            <p>{copy.suggestions.disabledDescription}</p>
-            <button className="button button-secondary" type="button" onClick={onOpenSettings}>
-              {copy.suggestions.openSettings}
-            </button>
-          </div>
-        </section>
-      ) : (
-        <div className="suggestion-grid">
-          <section className="suggestion-card panel">
-            <div className="suggestion-card-top">
-              <div className="suggestion-symbol">
-                <BellRing size={19} />
-              </div>
-            </div>
-            <h2>
-              {hasPurchaseHistory
-                ? copy.suggestions.frequentTitle
-                : copy.suggestions.starterTitle}
-            </h2>
-            <p>
-              {hasPurchaseHistory
-                ? copy.suggestions.frequentDescription
-                : copy.suggestions.starterDescription}
-            </p>
-            <div className="suggested-products">
-              {shownProducts.map((product) => (
-                <button
-                  key={product}
-                  className={`suggested-product-button ${selectedProducts.includes(product) ? "is-selected" : ""}`}
-                  type="button"
-                  aria-pressed={selectedProducts.includes(product)}
-                  onClick={() => toggleSelectedProduct(product)}
-                >
-                  {product}
-                </button>
-              ))}
-            </div>
-            <button
-              className="button button-primary"
-              type="button"
-              disabled={selectedProducts.length === 0}
-              onClick={() => runAsyncAction(addSelectedProducts())}
-            >
-              <Plus size={17} />
-              {copy.suggestions.addToList}
-              {selectedProducts.length > 0 && ` (${selectedProducts.length})`}
-            </button>
-          </section>
-          {localizedBreakfastTemplate && (
-            <section className="suggestion-card panel">
-              <div className="suggestion-card-top">
-                <div className="suggestion-symbol">
-                  <ShoppingBasket size={19} />
-                </div>
-              </div>
-              <h2>{localizedBreakfastTemplate.name}</h2>
-              <p>{copy.suggestions.readyDescription}</p>
-              <div className="suggested-products">
-                {localizedBreakfastTemplate.items.slice(0, 5).map((item) => (
-                  <span key={item.normalizedName} className="product-pill">
-                    {item.name}
-                  </span>
-                ))}
-              </div>
-              <button
-                className="button button-secondary"
-                type="button"
-                onClick={() => runAsyncAction(onApplyTemplate(localizedBreakfastTemplate))}
-              >
-                <Plus size={17} />
-                {copy.suggestions.addSet}
-              </button>
-            </section>
-          )}
-          <section className="suggestion-card panel">
-            <div className="suggestion-card-top">
-              <div className="suggestion-symbol">
-                <Clock3Icon />
-              </div>
-            </div>
-            <h2>{copy.suggestions.rhythmTitle}</h2>
-            <p>{copy.suggestions.rhythmDescription}</p>
-          </section>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export const Clock3Icon = () => <History size={19} />;
-
 export const HistoryScreen = ({
+  showPrices,
   purchaseEvents,
   priceObservations,
   onOpenPrice,
 }: {
+  showPrices: boolean;
   purchaseEvents: PurchaseEvent[];
   priceObservations: PriceObservation[];
   onOpenPrice: (event: PurchaseEvent) => void;
@@ -223,7 +69,7 @@ export const HistoryScreen = ({
               <h2 className="history-day-title">{group.label}</h2>
               <div className="history-day-lists">
                 {group.lists.map((list) => {
-                  const actualTotal = getActualListTotal(list.events, priceObservations);
+                  const actualTotal = showPrices ? getActualListTotal(list.events, priceObservations) : null;
 
                   return (
                     <article className="history-card panel" key={list.shoppingListId}>
@@ -231,7 +77,7 @@ export const HistoryScreen = ({
                         <div>
                           <h3>{copy.history.listAt(formatTime(list.completedAt, language))}</h3>
                           <p>{copy.history.count(list.events.length)}</p>
-                          {actualTotal.pricedCount > 0 && actualTotal.currency && (
+                          {actualTotal && actualTotal.pricedCount > 0 && actualTotal.currency && (
                             <p className="history-total">
                               {copy.history.recordedTotal(
                                 formatMinorCurrency(
@@ -248,6 +94,11 @@ export const HistoryScreen = ({
                       </div>
                       <div className="history-items">
                         {list.events.map((event) => {
+                          const label = `${event.itemName} ${formatQuantity(event.quantity, event.unit, language)}`;
+                          if (!showPrices) {
+                            return <span key={event.id}>{label}</span>;
+                          }
+
                           const hasRecordedPrice =
                             event.actualAmountMinor !== undefined &&
                             event.actualCurrency !== undefined;
@@ -264,10 +115,7 @@ export const HistoryScreen = ({
                               title={priceActionLabel}
                               onClick={() => onOpenPrice(event)}
                             >
-                              <span>
-                                {event.itemName}{" "}
-                                {formatQuantity(event.quantity, event.unit, language)}
-                              </span>
+                              <span>{label}</span>
                               {hasRecordedPrice ? <Pencil size={13} /> : <Wallet size={13} />}
                             </button>
                           );
@@ -329,14 +177,21 @@ export const SettingsScreen = ({
                 }
               />
             </SettingLine>
-            <SettingLine title={copy.settings.currency} description={copy.settings.currencyDescription}>
-              <CurrencySelector
-                currency={settings.currency}
-                onChange={(currency) =>
-                  runAsyncAction(onUpdateSettings({ currency }))
-                }
+            <SettingLine title={copy.settings.showPrices} description={copy.settings.showPricesDescription}>
+              <Toggle
+                label={copy.settings.showPrices}
+                checked={settings.showPrices ?? false}
+                onChange={() => runAsyncAction(onUpdateSettings({ showPrices: !settings.showPrices }))}
               />
             </SettingLine>
+            {settings.showPrices && (
+              <SettingLine title={copy.settings.currency} description={copy.settings.currencyDescription}>
+                <CurrencySelector
+                  currency={settings.currency}
+                  onChange={(currency) => runAsyncAction(onUpdateSettings({ currency }))}
+                />
+              </SettingLine>
+            )}
             <SettingLine title={copy.settings.theme} description={copy.settings.themeDescription}>
               <ThemeSelector
                 theme={settings.theme}
@@ -367,24 +222,6 @@ export const SettingsScreen = ({
                 onChange={() =>
                   runAsyncAction(
                     onUpdateSettings({ groupByCategory: !settings.groupByCategory }),
-                  )
-                }
-              />
-            </SettingLine>
-          </div>
-        </div>
-        <div>
-          <p className="setting-group-title">{copy.settings.suggestions}</p>
-          <div className="settings-card panel">
-            <SettingLine title={copy.settings.showIdeas} description={copy.settings.showIdeasDescription}>
-              <Toggle
-                label={copy.settings.showIdeas}
-                checked={settings.enableAiSuggestions}
-                onChange={() =>
-                  runAsyncAction(
-                    onUpdateSettings({
-                      enableAiSuggestions: !settings.enableAiSuggestions,
-                    }),
                   )
                 }
               />

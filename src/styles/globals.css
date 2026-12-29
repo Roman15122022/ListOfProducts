@@ -103,7 +103,7 @@ button:disabled {
 
 .app-shell {
   min-height: 100svh;
-  padding: max(12px, env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));
+  padding: max(24px, env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));
 }
 
 .app-frame {
@@ -122,15 +122,6 @@ button:disabled {
 
 .desktop-nav {
   display: none;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-  margin-bottom: 26px;
 }
 
 .brand-mark {
@@ -173,12 +164,6 @@ button:disabled {
   line-height: 1.2;
 }
 
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .icon-button,
 .button,
 .small-button {
@@ -205,18 +190,6 @@ button:disabled {
   color: var(--accent-ink);
   background: var(--accent-soft);
   border-color: var(--accent-soft);
-}
-
-.list-clear-button {
-  color: var(--muted);
-  background: transparent;
-  border-color: transparent;
-}
-
-.list-clear-button:hover {
-  color: var(--danger);
-  background: var(--danger-soft);
-  border-color: transparent;
 }
 
 .button {
@@ -295,6 +268,7 @@ button:disabled {
 }
 
 .list-screen {
+  gap: 18px;
   padding-bottom: 82px;
 }
 
@@ -316,7 +290,7 @@ button:disabled {
 
 .page-title-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
@@ -331,16 +305,8 @@ button:disabled {
   text-wrap: balance;
 }
 
-.page-subtitle {
-  max-width: 56ch;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
 .progress-block {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .progress-label-row {
@@ -487,59 +453,89 @@ button:disabled {
   justify-content: flex-end;
 }
 
-.overview-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.chip-row::-webkit-scrollbar {
-  display: none;
-}
-
-.action-chip {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 9px 13px;
+.list-actions {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--muted);
+  border-radius: 16px;
   background: var(--surface);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.3;
 }
 
-.action-chip-primary {
-  flex: 1 1 auto;
-  border-color: transparent;
-  color: var(--on-accent);
-  background: var(--accent);
+.list-actions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
 }
 
-.action-chip-primary:hover {
-  border-color: transparent;
-  color: var(--on-accent);
-  background: var(--accent-hover);
-}
-
-.action-chip-clear {
-  color: var(--muted);
-}
-
-.action-chip-budget {
-  color: var(--accent-ink);
-}
-
-.action-chip:hover {
-  color: var(--accent-ink);
+.list-actions button:hover {
   background: var(--accent-soft);
-  border-color: var(--accent-soft);
+}
+
+.list-actions .clear-list,
+.item-delete {
+  color: var(--danger);
+}
+
+.item-delete {
+  margin-right: auto;
+}
+
+.item-editor .dialog-actions {
+  align-items: center;
+}
+
+.item-select {
+  position: relative;
+  min-width: 0;
+}
+
+.item-select .field-select {
+  appearance: none;
+  padding-right: 36px;
+}
+
+.item-select svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.item-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-editor .button {
+  flex: 1;
+  padding-inline: 12px;
+}
+
+.shopping-start {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.history-items > span {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.history-items > span:not(:last-child)::after {
+  content: ",";
 }
 
 .section-panel {
@@ -547,7 +543,7 @@ button:disabled {
 }
 
 .category-section + .category-section {
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
 .category-heading {
@@ -634,11 +630,11 @@ button:disabled {
 
 .item-row {
   display: grid;
-  min-height: 76px;
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  min-height: 64px;
+  grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
   gap: 0;
-  padding: 6px 0;
+  padding: 2px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -737,17 +733,6 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-.item-menu-button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 0;
-  border-radius: 10px;
-  color: var(--muted);
-  background: transparent;
-}
-
 .item-category-button {
   display: grid;
   width: 44px;
@@ -764,14 +749,9 @@ button:disabled {
   background: var(--accent-soft);
 }
 
-.item-menu-button:hover {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-
 .item-row.shop-item {
   min-height: 80px;
-  grid-template-columns: minmax(0, 1fr) 46px 46px;
+  grid-template-columns: minmax(0, 1fr) 46px;
   padding: 7px 2px;
 }
 
@@ -841,31 +821,6 @@ button:disabled {
 
 .empty-state .button {
   margin-top: 18px;
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 24px;
-}
-
-.quick-chip {
-  min-height: 44px;
-  flex: 0 0 auto;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--accent-ink);
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.quick-chip:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .add-bar {
@@ -938,7 +893,7 @@ button:disabled {
   z-index: 20;
   display: grid;
   min-height: calc(72px + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 2px;
   padding: 8px 10px max(8px, env(safe-area-inset-bottom));
@@ -998,23 +953,17 @@ button:disabled {
   line-height: 1.6;
 }
 
-.suggestion-grid,
-.template-grid,
 .settings-stack,
 .history-stack {
   display: grid;
   gap: 20px;
 }
 
-.suggestion-card,
-.template-card,
 .settings-card,
 .history-card {
   padding: 22px;
 }
 
-.suggestion-card-top,
-.template-card-top,
 .setting-line,
 .history-card-top {
   display: flex;
@@ -1023,20 +972,6 @@ button:disabled {
   gap: 12px;
 }
 
-.suggestion-symbol {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  margin-bottom: 18px;
-  border-radius: 10px;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-}
-
-.suggestion-card h2,
-.template-card h2,
 .settings-card h2,
 .history-card h3 {
   margin: 0;
@@ -1045,66 +980,12 @@ button:disabled {
   line-height: 1.2;
 }
 
-.suggestion-card p,
-.template-card p,
 .settings-card p,
 .history-card p {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
-}
-
-.suggested-products {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 13px 0 14px;
-}
-
-.product-pill {
-  padding: 6px 9px;
-  border-radius: 8px;
-  color: var(--muted);
-  background: var(--accent-soft);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.suggested-product-button {
-  min-height: 40px;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: var(--muted);
-  background: var(--accent-soft);
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.suggested-product-button.is-selected {
-  border-color: var(--line-strong);
-  color: var(--ink);
-  background: var(--accent-soft);
-}
-
-.template-icon {
-  display: grid;
-  width: 39px;
-  height: 39px;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--ink);
-  background: var(--accent-soft);
-}
-
-.template-card p {
-  margin-top: 10px;
-}
-
-.template-card .button {
-  width: 100%;
-  margin-top: 14px;
 }
 
 .setting-group-title {
@@ -1545,32 +1426,6 @@ button:disabled {
 .quantity-control input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
-}
-
-.category-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  margin-top: 16px;
-}
-
-.category-option {
-  min-height: 44px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink);
-  background: var(--surface-subtle);
-  font-size: 12px;
-  font-weight: 750;
-  text-align: left;
-}
-
-.category-option:hover,
-.category-option.is-active {
-  border-color: var(--line-strong);
-  color: var(--ink);
-  background: var(--accent-soft);
 }
 
 .shopping-mode {
@@ -2258,6 +2113,7 @@ button:disabled {
 }
 
 .offline-badge {
+  margin-bottom: 12px;
   display: inline-flex;
   min-height: 32px;
   align-items: center;
@@ -2299,22 +2155,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .add-input:focus-visible {
   outline-offset: 0;
 }
-.topbar-location {
-  display: none;
-}
-.suggestion-card .button {
-  width: 100%;
-}
-.suggested-product-button {
-  min-height: 44px;
-  font-size: 13px;
-}
-.suggested-product-button.is-selected, .recipe-choice-chips button.is-selected, .recipe-health-chips button.is-selected {
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-}
-.category-option.is-active {
+.recipe-choice-chips button.is-selected, .recipe-health-chips button.is-selected {
   border-color: var(--accent);
   color: var(--accent-ink);
   background: var(--accent-soft);
@@ -2439,22 +2280,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   right: 12px;
 }
 
-@media (max-width: 899px), (max-height: 599px) {
-  .overview-actions .action-chip:not(.action-chip-primary) {
-    width: 44px;
-    padding: 0;
-    flex: 0 0 44px;
-  }
-  .action-chip-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
 @media (min-width: 900px) and (min-height: 600px) {
   .app-shell {
     padding: 0;
@@ -2511,26 +2336,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .app-main {
     padding: 24px 40px 48px;
   }
-  .topbar {
-    min-height: 48px;
-    margin-bottom: 40px;
-  }
-  .topbar > .brand-mark {
-    display: none;
-  }
-  .topbar-location {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .topbar-location svg {
-    color: var(--accent);
-  }
-  .topbar-actions {
-    margin-left: auto;
-  }
   .bottom-nav {
     display: none;
   }
@@ -2557,17 +2362,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .page-title, .screen-heading h1 {
     font-size: 36px;
   }
-  .overview-actions {
-    gap: 8px;
+  .shopping-start {
+    width: auto;
+    padding-inline: 24px;
   }
-  .action-chip {
-    min-height: 46px;
-    padding: 10px 16px;
-    font-size: 13px;
-  }
-  .action-chip-primary {
-    flex: 0 1 auto;
-    padding: 10px 22px;
+  .list-actions {
+    display: flex;
+    flex-wrap: wrap;
   }
   .section-panel {
     padding: 24px;
@@ -2580,23 +2381,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   }
   .item-meta {
     font-size: 12px;
-  }
-  .suggestion-grid, .template-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .suggestion-card:first-child {
-    grid-column: 1 / -1;
-  }
-  .suggestion-card:first-child .button {
-    width: auto;
-  }
-  .suggested-products {
-    gap: 8px;
-    margin: 20px 0;
-  }
-  .suggested-product-button {
-    padding: 8px 18px;
   }
   .settings-stack {
     gap: 28px;
@@ -2623,32 +2407,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 @media (min-width: 1200px) and (min-height: 600px) {
-  .overview-panel {
+  .overview-panel:has(.budget-summary) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 0 28px;
-    align-items: start;
-    padding: 0;
-  }
-  .overview-panel .page-title-row {
-    grid-column: 1;
-  }
-  .overview-panel .progress-block {
-    grid-column: 1;
+    column-gap: 28px;
+    align-items: center;
   }
   .overview-panel > .budget-summary {
     grid-column: 2;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     margin-top: 0;
-    align-self: center;
   }
-  .overview-panel .overview-actions {
-    grid-column: 1;
-  }
-  .overview-panel:has(.budget-summary) .action-chip {
-    min-height: 44px;
-    padding: 9px 12px;
-    font-size: 12px;
+  .shopping-start {
+    justify-self: start;
   }
   .app-frame {
     grid-template-columns: 256px minmax(0, 1fr);

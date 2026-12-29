@@ -1,7 +1,7 @@
-import { RefreshCw, Settings, ShoppingBasket, WifiOff } from "lucide-react";
+import { RefreshCw, ShoppingBasket, WifiOff } from "lucide-react";
 
 import { useLocalization } from "../../contexts/LocalizationContext/useLocalization";
-import { mobileNavigationOrder, navigationItems } from "../../navigation/constants";
+import { navigationItems } from "../../navigation/constants";
 import type { ScreenId } from "../../types/app";
 
 export const LoadingState = () => {
@@ -128,13 +128,7 @@ export const BottomNavigation = ({
 
   return (
     <nav className="bottom-nav" aria-label={copy.app.primaryNavigation}>
-      {mobileNavigationOrder.map((screenId) => {
-        const item = navigationItems.find((navigationItem) => navigationItem.id === screenId);
-
-        if (!item) {
-          return null;
-        }
-
+      {navigationItems.map((item) => {
         const Icon = item.icon;
         return (
           <button
@@ -153,63 +147,18 @@ export const BottomNavigation = ({
   );
 };
 
-export const TopBar = ({
-  activeScreen,
-  isOnline,
-  onOpenShoppingMode,
-  onOpenSettings,
-}: {
-  activeScreen: ScreenId;
-  isOnline: boolean;
-  onOpenShoppingMode: () => void;
-  onOpenSettings: () => void;
-}) => {
+export const OfflineBadge = () => {
   const { copy } = useLocalization();
-  const activeNavigationItem = navigationItems.find((item) => item.id === activeScreen);
-  const ActiveScreenIcon = activeNavigationItem?.icon ?? ShoppingBasket;
 
   return (
-    <header className="topbar">
-      <Brand />
-      <span className="topbar-location">
-        <ActiveScreenIcon size={17} aria-hidden="true" />
-        {copy.navigation[activeScreen]}
-      </span>
-      <div className="topbar-actions">
-        {!isOnline && (
-          <span
-            className="offline-badge"
-            title={copy.common.offline}
-            role="status"
-            aria-live="polite"
-          >
-            <WifiOff size={14} />
-            {copy.common.offline}
-          </span>
-        )}
-        {activeScreen === "list" && (
-          <button
-            className="icon-button"
-            type="button"
-            aria-label={copy.app.openShoppingMode}
-            title={copy.app.shoppingMode}
-            onClick={onOpenShoppingMode}
-          >
-            <ShoppingBasket size={20} />
-          </button>
-        )}
-        {activeScreen !== "settings" && (
-          <button
-            className="icon-button"
-            type="button"
-            aria-label={copy.app.openSettings}
-            title={copy.settings.title}
-            onClick={onOpenSettings}
-          >
-            <Settings size={20} />
-          </button>
-        )}
-      </div>
-    </header>
+    <span
+      className="offline-badge"
+      title={copy.common.offline}
+      role="status"
+      aria-live="polite"
+    >
+      <WifiOff size={14} />
+      {copy.common.offline}
+    </span>
   );
 };

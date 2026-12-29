@@ -7,7 +7,6 @@ import { normalizeProductName } from "./parseShoppingInput";
 export type DisplayLanguage = "en" | "uk";
 export type NavigationKey =
   | "list"
-  | "suggestions"
   | "templates"
   | "pantry"
   | "history"
@@ -56,33 +55,12 @@ export type AppCopy = {
     emptyDescription: string;
     allPurchasedTitle: string;
     allPurchasedDescription: string;
-    quickAdd: string;
     addItems: string;
     moveBack: (name: string) => string;
     markPurchased: (name: string) => string;
-    changeCategory: (name: string) => string;
+    actions: string;
+    editItem: (name: string) => string;
     deleteItem: (name: string) => string;
-  };
-  suggestions: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    disabledTitle: string;
-    disabledDescription: string;
-    openSettings: string;
-    frequentEyebrow: string;
-    frequentTitle: string;
-    frequentDescription: string;
-    starterEyebrow: string;
-    starterTitle: string;
-    starterDescription: string;
-    addToList: string;
-    readyEyebrow: string;
-    readyDescription: string;
-    addSet: string;
-    rhythmEyebrow: string;
-    rhythmTitle: string;
-    rhythmDescription: string;
   };
   templates: {
     eyebrow: string;
@@ -170,9 +148,8 @@ export type AppCopy = {
     hidePurchasedDescription: string;
     groupByCategory: string;
     groupByCategoryDescription: string;
-    suggestions: string;
-    showIdeas: string;
-    showIdeasDescription: string;
+    showPrices: string;
+    showPricesDescription: string;
     data: string;
     installApp: string;
     installAvailable: string;
@@ -208,8 +185,6 @@ export type AppCopy = {
   };
   categoryDialog: {
     title: string;
-    description: (name: string) => string;
-    detailsTitle: string;
     nameLabel: string;
     quantityLabel: string;
     unitLabel: string;
@@ -278,7 +253,7 @@ export type AppCopy = {
     updateNow: string;
     updateFailed: string;
     offlineReady: string;
-    categoryUpdated: string;
+    itemUpdated: string;
     purchased: (name: string) => string;
     purchasedMoved: (count: number) => string;
     pantryItemAdded: (count: number) => string;
@@ -301,18 +276,16 @@ export type AppCopy = {
     clearDataDescription: string;
     clearDataConfirm: string;
   };
-  quickProducts: string[];
   categories: Record<string, string>;
 };
 
 const englishCopy: AppCopy = {
   navigation: {
     list: "List",
-    suggestions: "Ideas",
     templates: "Templates",
     pantry: "At home",
     history: "History",
-    settings: "More",
+    settings: "Settings",
   },
   common: {
     cancel: "Cancel",
@@ -343,7 +316,7 @@ const englishCopy: AppCopy = {
   },
   list: {
     today: "Today",
-    title: "Your shopping list",
+    title: "Shopping list",
     subtitle: "Add what you need. We’ll keep it organised by category.",
     done: "Done",
     progress: (boughtCount, totalCount) => `${boughtCount} of ${totalCount}`,
@@ -351,37 +324,16 @@ const englishCopy: AppCopy = {
     copyList: "Copy list",
     clearPurchased: "Move purchased home",
     clearList: "Clear list",
-    emptyTitle: "Your list is ready",
-    emptyDescription: "Write several items separated by commas, or start with a staple.",
+    emptyTitle: "Your list is empty",
+    emptyDescription: "Add several items at once using commas. Try “Milk 2 L, bread, eggs”.",
     allPurchasedTitle: "Everything is purchased",
     allPurchasedDescription: "Move purchased products home or show them again in settings.",
-    quickAdd: "Quick add",
     addItems: "Add items",
     moveBack: (name) => `Move ${name} back to the list`,
     markPurchased: (name) => `Mark ${name} as purchased`,
-    changeCategory: (name) => `Change category for ${name}`,
+    actions: "List actions",
+    editItem: (name) => `Edit ${name}`,
     deleteItem: (name) => `Delete ${name}`,
-  },
-  suggestions: {
-    eyebrow: "On request",
-    title: "Helpful ideas",
-    subtitle: "Nothing is added automatically. You choose what you actually need.",
-    disabledTitle: "Suggestions are off",
-    disabledDescription: "Your main list still works as usual. Turn ideas on whenever you want.",
-    openSettings: "Open settings",
-    frequentEyebrow: "Frequently bought",
-    frequentTitle: "You may need these",
-    frequentDescription: "This is based on completed purchases and stays on your device.",
-    starterEyebrow: "Easy start",
-    starterTitle: "Everyday essentials",
-    starterDescription: "A few common items to help start a new list.",
-    addToList: "Add to list",
-    readyEyebrow: "Ready-to-use list",
-    readyDescription: "Add this familiar set to your shopping list in one tap.",
-    addSet: "Add set",
-    rhythmEyebrow: "Shopping rhythm",
-    rhythmTitle: "Personal reminders will appear here",
-    rhythmDescription: "After a few trips, the app can quietly suggest familiar items when the time is right.",
   },
   templates: {
     eyebrow: "Ready-to-use lists",
@@ -448,7 +400,7 @@ const englishCopy: AppCopy = {
   history: {
     eyebrow: "Your rhythm",
     title: "Purchase history",
-    subtitle: "Completed purchases help identify only the items you frequently buy.",
+    subtitle: "Your purchases by date.",
     emptyTitle: "Your history will appear here",
     emptyDescription: "Mark items as purchased to keep a useful local history.",
     count: (count) => `${count} ${count === 1 ? "item" : "items"}`,
@@ -471,9 +423,8 @@ const englishCopy: AppCopy = {
     hidePurchasedDescription: "They will stay in your history",
     groupByCategory: "Group by category",
     groupByCategoryDescription: "Produce, dairy, meat, and more",
-    suggestions: "Quiet suggestions",
-    showIdeas: "Show ideas",
-    showIdeasDescription: "Only in the Ideas tab, never added automatically",
+    showPrices: "Budget and prices",
+    showPricesDescription: "Track spending and record purchase prices",
     data: "Data",
     installApp: "Install app",
     installAvailable: "Add a shortcut to your home screen",
@@ -509,8 +460,6 @@ const englishCopy: AppCopy = {
   },
   categoryDialog: {
     title: "Item details",
-    description: (name) => `Settings and personal price history for “${name}”.`,
-    detailsTitle: "Edit item",
     nameLabel: "Name",
     quantityLabel: "Quantity",
     unitLabel: "Unit",
@@ -579,7 +528,7 @@ const englishCopy: AppCopy = {
     updateNow: "Update",
     updateFailed: "The app update could not be completed. Please try again.",
     offlineReady: "The app is ready to work offline",
-    categoryUpdated: "Category updated",
+    itemUpdated: "Item updated",
     purchased: (name) => `${name} purchased`,
     purchasedMoved: (count) =>
       `${count} purchased ${count === 1 ? "product" : "products"} moved home`,
@@ -605,7 +554,6 @@ const englishCopy: AppCopy = {
     clearDataDescription: "Your list, history, and personal settings will be deleted from this device only.",
     clearDataConfirm: "Clear",
   },
-  quickProducts: ["Milk 2 L", "Bread", "Eggs 10", "Chicken 1 kg"],
   categories: {
     vegetables: "Vegetables",
     fruits: "Fruits",
@@ -630,11 +578,10 @@ const englishCopy: AppCopy = {
 const ukrainianCopy: AppCopy = {
   navigation: {
     list: "Список",
-    suggestions: "Ідеї",
     templates: "Шаблони",
     pantry: "Вдома",
     history: "Історія",
-    settings: "Ще",
+    settings: "Налаштування",
   },
   common: {
     cancel: "Скасувати",
@@ -665,7 +612,7 @@ const ukrainianCopy: AppCopy = {
   },
   list: {
     today: "Сьогодні",
-    title: "Мій список покупок",
+    title: "Список покупок",
     subtitle: "Додавайте потрібне — ми впорядкуємо все за категоріями.",
     done: "Готово",
     progress: (boughtCount, totalCount) => `${boughtCount} з ${totalCount}`,
@@ -673,37 +620,16 @@ const ukrainianCopy: AppCopy = {
     copyList: "Скопіювати",
     clearPurchased: "Перенести куплені у «Вдома»",
     clearList: "Очистити список",
-    emptyTitle: "Список готовий",
-    emptyDescription: "Введіть кілька позицій через кому або почніть зі звичного товару.",
+    emptyTitle: "Список порожній",
+    emptyDescription: "Додавайте кілька товарів через кому. Наприклад, «Молоко 2 л, хліб, яйця».",
     allPurchasedTitle: "Усі товари куплено",
     allPurchasedDescription: "Перенесіть куплене у «Вдома» або знову покажіть його в налаштуваннях.",
-    quickAdd: "Швидке додавання",
     addItems: "Додати товари",
     moveBack: (name) => `Повернути ${name} до списку`,
     markPurchased: (name) => `Позначити ${name} купленим`,
-    changeCategory: (name) => `Змінити категорію для ${name}`,
+    actions: "Дії зі списком",
+    editItem: (name) => `Редагувати ${name}`,
     deleteItem: (name) => `Видалити ${name}`,
-  },
-  suggestions: {
-    eyebrow: "Лише за запитом",
-    title: "Корисні ідеї",
-    subtitle: "Нічого не додається автоматично. Ви обираєте лише потрібне.",
-    disabledTitle: "Підказки вимкнені",
-    disabledDescription: "Основний список працює як завжди. Увімкніть ідеї, коли захочете.",
-    openSettings: "Відкрити налаштування",
-    frequentEyebrow: "Купуєте часто",
-    frequentTitle: "Може знадобитися",
-    frequentDescription: "Добірка базується на завершених покупках і зберігається лише на пристрої.",
-    starterEyebrow: "Легкий старт",
-    starterTitle: "Базові товари",
-    starterDescription: "Кілька звичних позицій, з яких зручно почати новий список.",
-    addToList: "Додати до списку",
-    readyEyebrow: "Готовий набір",
-    readyDescription: "Додайте цей знайомий набір до списку покупок одним дотиком.",
-    addSet: "Додати набір",
-    rhythmEyebrow: "Ритм покупок",
-    rhythmTitle: "Тут з’являться точні нагадування",
-    rhythmDescription: "Після кількох покупок застосунок зможе спокійно підказати звичні товари в потрібний час.",
   },
   templates: {
     eyebrow: "Готові набори",
@@ -770,7 +696,7 @@ const ukrainianCopy: AppCopy = {
   history: {
     eyebrow: "Ваш ритм",
     title: "Історія покупок",
-    subtitle: "Завершені покупки допомагають підказувати лише те, що ви купуєте часто.",
+    subtitle: "Ваші покупки за датами.",
     emptyTitle: "Історія з’явиться тут",
     emptyDescription: "Позначайте товари купленими, щоб зберігати зручну локальну історію.",
     listAt: (time) => `Список о ${time}`,
@@ -810,9 +736,8 @@ const ukrainianCopy: AppCopy = {
     hidePurchasedDescription: "Вони залишаться в історії",
     groupByCategory: "Групувати за категоріями",
     groupByCategoryDescription: "Овочі, молочне, м’ясо та інше",
-    suggestions: "Ненав’язливі підказки",
-    showIdeas: "Показувати ідеї",
-    showIdeasDescription: "Лише на вкладці «Ідеї», без автододавання",
+    showPrices: "Бюджет і ціни",
+    showPricesDescription: "Планувати витрати й записувати ціни покупок",
     data: "Дані",
     installApp: "Встановити застосунок",
     installAvailable: "Додайте швидкий доступ на головний екран",
@@ -848,8 +773,6 @@ const ukrainianCopy: AppCopy = {
   },
   categoryDialog: {
     title: "Деталі товару",
-    description: (name) => `Налаштування та особиста історія цін для «${name}».`,
-    detailsTitle: "Редагування товару",
     nameLabel: "Назва",
     quantityLabel: "Кількість",
     unitLabel: "Одиниця",
@@ -918,7 +841,7 @@ const ukrainianCopy: AppCopy = {
     updateNow: "Оновити",
     updateFailed: "Не вдалося оновити застосунок. Спробуйте ще раз.",
     offlineReady: "Застосунок готовий до роботи офлайн",
-    categoryUpdated: "Категорію оновлено",
+    itemUpdated: "Товар оновлено",
     purchased: (name) => `${name} куплено`,
     purchasedMoved: (count) => `Перенесено додому куплених товарів: ${count}`,
     pantryItemAdded: (count) => `Додано продуктів удома: ${count}`,
@@ -941,7 +864,6 @@ const ukrainianCopy: AppCopy = {
     clearDataDescription: "Список, історію та персональні налаштування буде видалено лише з цього пристрою.",
     clearDataConfirm: "Очистити",
   },
-  quickProducts: ["Молоко 2 л", "Хліб", "Яйця 10", "Курка 1 кг"],
   categories: {
     vegetables: "Овочі",
     fruits: "Фрукти",

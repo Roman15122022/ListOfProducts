@@ -13,7 +13,9 @@ import {
   Egg,
   Fish,
   Heart,
+  Mic,
   Milk,
+  Square,
   Package,
   Pencil,
   Plus,
@@ -52,6 +54,9 @@ import {
   groupItems,
   runAsyncAction,
 } from "../../utils/shopping";
+
+import { useVoiceInput } from "./useVoiceInput";
+import { appendVoiceInput } from "./voiceInput";
 
 const categoryIcons: Record<string, LucideIcon> = {
   vegetables: Carrot,
@@ -384,12 +389,21 @@ export const AddItemBar = ({
 }: {
   onAddText: (input: string) => Promise<void>;
 }) => {
-  const { copy } = useLocalization();
+  const { copy, language } = useLocalization();
   const [input, setInput] = useState("");
   const [isAdding, setAdding] = useState(false);
 
+  const [voiceLanguage, setVoiceLanguage] = useState(() => {
+    if (navigator.language.startsWith("ru")) return "ru-RU";
+    return language === "uk" ? "uk-UA" : "en-US";
+  });
+  const voice = useVoiceInput((products) => {
+    setInput((currentInput) => appendVoiceInput(currentInput, products));
+  });
+  const voiceLabel = voice.listening ? copy.list.voice.stop : copy.list.voice.start;
+
   const submit = async () => {
-    if (!input.trim() || isAdding) {
+    if (!input.trim() || isAdding || voice.listening) {
       return;
     }
 
@@ -398,6 +412,7 @@ export const AddItemBar = ({
     try {
       await onAddText(input);
       setInput("");
+      voice.clearError();
     } catch {
       return;
     } finally {
@@ -414,24 +429,57 @@ export const AddItemBar = ({
       }}
     >
       <div className="add-input-wrap">
-        <ShoppingBasket size={19} aria-hidden="true" />
+        {voice.supported ? (
+          <button
+            className="voice-button"
+            type="button"
+            aria-label={voiceLabel}
+            title={voiceLabel}
+            aria-pressed={voice.listening}
+            disabled={isAdding}
+            onClick={() => voice.toggle(voiceLanguage)}
+          >
+            {voice.listening ? <Square size={18} fill="currentColor" /> : <Mic size={21} />}
+          </button>
+        ) : (
+          <ShoppingBasket size={19} aria-hidden="true" />
+        )}
         <input
           className="add-input"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            voice.clearError();
+            setInput(event.target.value);
+          }}
           placeholder={copy.list.addItems}
           aria-label={copy.list.addItems}
           autoComplete="off"
         />
+        {voice.supported && (
+          <select
+            className="voice-language"
+            aria-label={copy.list.voice.language}
+            value={voiceLanguage}
+            disabled={voice.listening}
+            onChange={(event) => setVoiceLanguage(event.target.value)}
+          >
+            <option value="uk-UA">UK</option>
+            <option value="ru-RU">RU</option>
+            <option value="en-US">EN</option>
+          </select>
+        )}
       </div>
       <button
         className="add-submit"
         type="submit"
         aria-label={copy.list.addItems}
-        disabled={!input.trim() || isAdding}
+        disabled={!input.trim() || isAdding || voice.listening}
       >
         {isAdding ? <RefreshCw size={20} className="spin" /> : <Plus size={23} />}
       </button>
+      <span className="voice-status" role="status">
+        {voice.status && copy.list.voice[voice.status]}
+      </span>
     </form>
   );
 };

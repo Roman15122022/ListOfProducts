@@ -58,6 +58,16 @@ export type AppCopy = {
     allPurchasedDescription: string;
     quickAdd: string;
     addItems: string;
+    voice: {
+      start: string;
+      stop: string;
+      language: string;
+      listening: string;
+      denied: string;
+      failed: string;
+      noSpeech: string;
+      network: string;
+    };
     moveBack: (name: string) => string;
     markPurchased: (name: string) => string;
     changeCategory: (name: string) => string;
@@ -357,6 +367,16 @@ const englishCopy: AppCopy = {
     allPurchasedDescription: "Move purchased products home or show them again in settings.",
     quickAdd: "Quick add",
     addItems: "Add items",
+    voice: {
+      start: "Dictate items",
+      stop: "Stop dictation",
+      language: "Dictation language",
+      listening: "Listening…",
+      denied: "Allow microphone and speech recognition access.",
+      failed: "Dictation unavailable. Try keyboard input.",
+      noSpeech: "No speech detected. Try again.",
+      network: "Check your connection and try again.",
+    },
     moveBack: (name) => `Move ${name} back to the list`,
     markPurchased: (name) => `Mark ${name} as purchased`,
     changeCategory: (name) => `Change category for ${name}`,
@@ -679,6 +699,16 @@ const ukrainianCopy: AppCopy = {
     allPurchasedDescription: "Перенесіть куплене у «Вдома» або знову покажіть його в налаштуваннях.",
     quickAdd: "Швидке додавання",
     addItems: "Додати товари",
+    voice: {
+      start: "Продиктувати товари",
+      stop: "Зупинити диктування",
+      language: "Мова диктування",
+      listening: "Слухаю…",
+      denied: "Дозвольте доступ до мікрофона та розпізнавання мовлення.",
+      failed: "Диктування недоступне. Скористайтеся клавіатурою.",
+      noSpeech: "Не вдалося почути слова. Спробуйте ще раз.",
+      network: "Перевірте з’єднання та спробуйте ще раз.",
+    },
     moveBack: (name) => `Повернути ${name} до списку`,
     markPurchased: (name) => `Позначити ${name} купленим`,
     changeCategory: (name) => `Змінити категорію для ${name}`,

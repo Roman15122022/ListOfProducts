@@ -1,0 +1,7 @@
+name = "list-of-products-assistant"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+APP_ORIGIN = "https://roman15122022.github.io"
+GEMINI_MODEL = "gemini-3.1-flash-lite"

@@ -35,6 +35,7 @@ import { useLocalization } from "../../contexts/LocalizationContext/useLocalizat
 import type {
   ShoppingCategory,
   ShoppingItem,
+  ShoppingItemInput,
   ShoppingListMeta,
   PriceObservation,
   ShoppingSettings,
@@ -55,6 +56,7 @@ import {
   runAsyncAction,
 } from "../../utils/shopping";
 
+import { QuickPicks } from "../Assistant/QuickPicks";
 import { useVoiceInput } from "./useVoiceInput";
 import { appendVoiceInput, prepareKeyboardDraft } from "./voiceInput";
 
@@ -88,6 +90,8 @@ export const ShoppingListScreen = ({
   priceObservations,
   budgetSummary,
   onAddText,
+  onAddPicks,
+  onAssistant,
   onToggleItem,
   onClearBought,
   onClearList,
@@ -103,6 +107,8 @@ export const ShoppingListScreen = ({
   listMeta?: ShoppingListMeta;
   priceObservations: PriceObservation[];
   budgetSummary: BudgetSummary | null;
+  onAddPicks: (products: ShoppingItemInput[]) => Promise<void>;
+  onAssistant: () => void;
   onAddText: (input: string) => Promise<void>;
   onToggleItem: (itemId: string) => Promise<unknown>;
   onClearBought: () => void;
@@ -218,12 +224,13 @@ export const ShoppingListScreen = ({
         )}
       </section>
       <AddItemBar onAddText={onAddText} />
+      {settings.enableAiSuggestions && <QuickPicks items={items} onAdd={onAddPicks} />}
       <section className="section-panel panel">
         {activeItems.length === 0 ? (
           arePurchasedItemsHidden ? (
             <PurchasedListState />
           ) : (
-            <EmptyList />
+            <EmptyList onAssistant={onAssistant} />
           )
         ) : (
           groupedItems.map((group) => (
@@ -346,8 +353,8 @@ export const BudgetSummaryBar = ({
   );
 };
 
-const EmptyList = () => {
-  const { copy } = useLocalization();
+const EmptyList = ({ onAssistant }: { onAssistant: () => void }) => {
+  const { copy, language } = useLocalization();
 
   return (
     <div className="empty-state">
@@ -357,6 +364,9 @@ const EmptyList = () => {
         </div>
         <h2>{copy.list.emptyTitle}</h2>
         <p>{copy.list.emptyDescription}</p>
+        <button className="button button-secondary" onClick={onAssistant}>
+          {language === "uk" ? "Скласти список з AI" : "Plan with AI"}
+        </button>
       </div>
     </div>
   );

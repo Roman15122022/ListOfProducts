@@ -7,6 +7,7 @@ import { normalizeProductName } from "./parseShoppingInput";
 export type DisplayLanguage = "en" | "uk";
 export type NavigationKey =
   | "list"
+  | "assistant"
   | "templates"
   | "pantry"
   | "history"
@@ -295,6 +296,7 @@ export type AppCopy = {
 
 const englishCopy: AppCopy = {
   navigation: {
+    assistant: "AI",
     list: "List",
     templates: "Templates",
     pantry: "At home",
@@ -439,7 +441,7 @@ const englishCopy: AppCopy = {
   settings: {
     eyebrow: "Only on your device",
     title: "Settings",
-    subtitle: "Your list works without an account or sending purchases to a server.",
+    subtitle: "Shopping data is stored locally. Only the context you choose is sent with AI requests.",
     appearance: "Appearance",
     language: "Language",
     languageDescription: "Use English or Ukrainian across the app",
@@ -605,6 +607,7 @@ const englishCopy: AppCopy = {
 
 const ukrainianCopy: AppCopy = {
   navigation: {
+    assistant: "AI",
     list: "Список",
     templates: "Шаблони",
     pantry: "Вдома",
@@ -766,7 +769,7 @@ const ukrainianCopy: AppCopy = {
   settings: {
     eyebrow: "Лише на вашому пристрої",
     title: "Налаштування",
-    subtitle: "Список працює без акаунта й без передачі покупок на сервер.",
+    subtitle: "Дані зберігаються на пристрої. До запитів AI додаються лише вибрані вами дані.",
     appearance: "Вигляд",
     language: "Мова",
     languageDescription: "Англійська або українська для всього застосунку",

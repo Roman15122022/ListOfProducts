@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { answerRequest } from "./worker/src/index";
 import { VitePWA } from "vite-plugin-pwa";
 
 const normalizeBasePath = (configuredBasePath: string): string => {
@@ -23,6 +24,36 @@ export default defineConfig(({ mode }) => {
     base: basePath,
     plugins: [
       react(),
+      {
+        name: "local-shopping-assistant",
+        configureServer(server) {
+          const secrets = loadEnv(mode, ".", "GEMINI_");
+          server.middlewares.use("/api/assistant", async (request, response) => {
+            const host = request.headers.host;
+            if (request.method !== "POST" || !host || !/^(localhost|127[.]0[.]0[.]1)(:\d+)?$/u.test(host) ||
+                request.headers.origin !== `http://${host}` || !request.headers["content-type"]?.startsWith("application/json")) {
+              response.writeHead(403).end();
+              return;
+            }
+            try {
+              request.setEncoding("utf8");
+              let body = "";
+              for await (const chunk of request) {
+                body += chunk;
+                if (body.length > 4_000_000) {
+                  response.writeHead(413).end();
+                  return;
+                }
+              }
+              const result = await answerRequest(body, secrets);
+              response.writeHead(result.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+              response.end(await result.text());
+            } catch {
+              response.writeHead(502).end();
+            }
+          });
+        },
+      },
       VitePWA({
         registerType: "prompt",
         injectRegister: false,

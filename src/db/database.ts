@@ -1,3 +1,5 @@
+import type { ChatEntry } from "../features/Assistant/model";
+import type { Dismissal } from "../features/Assistant/history";
 import Dexie, { type Table } from "dexie";
 
 import { createDefaultSettings, createStarterTemplates, defaultCategories } from "../data/catalog";
@@ -51,6 +53,8 @@ const getLocalDateKey = (timestamp: number): string => {
 };
 
 export class ShoppingDatabase extends Dexie {
+  chats!: Table<ChatEntry, string>;
+  dismissals!: Table<Dismissal, string>;
   categories!: Table<ShoppingCategory, string>;
   items!: Table<ShoppingItem, string>;
   templates!: Table<ShoppingTemplate, string>;
@@ -377,6 +381,10 @@ export class ShoppingDatabase extends Dexie {
           updatedAt: Date.now(),
         });
       });
+    this.version(7).stores({
+      chats: "id, createdAt",
+      dismissals: "name",
+    });
   }
 }
 
@@ -394,7 +402,7 @@ export interface ShoppingDatabaseSnapshot {
   pantryItems: PantryItem[];
 }
 
-const databaseTables = [
+const backupTables = [
   shoppingDatabase.categories,
   shoppingDatabase.items,
   shoppingDatabase.templates,
@@ -405,6 +413,8 @@ const databaseTables = [
   shoppingDatabase.priceObservations,
   shoppingDatabase.pantryItems,
 ] as const;
+
+const databaseTables = [...backupTables, shoppingDatabase.chats, shoppingDatabase.dismissals] as const;
 
 const defaultedDatabaseTables = [
   shoppingDatabase.categories,
@@ -616,6 +626,8 @@ export const clearShoppingDatabase = async (): Promise<void> => {
     databaseTables,
     async () => {
       await Promise.all([
+        shoppingDatabase.chats.clear(),
+        shoppingDatabase.dismissals.clear(),
         shoppingDatabase.categories.clear(),
         shoppingDatabase.items.clear(),
         shoppingDatabase.templates.clear(),
@@ -666,7 +678,8 @@ const writeShoppingDatabaseBackup = async (backup: ShoppingBackup): Promise<void
 
 export const replaceShoppingDatabase = async (backup: ShoppingBackup): Promise<void> => {
   await shoppingDatabase.transaction("rw", databaseTables, async () => {
-    await Promise.all(databaseTables.map((table) => table.clear()));
+    await Promise.all(backupTables.map((table) => table.clear()));
+    await shoppingDatabase.dismissals.clear();
     await writeShoppingDatabaseBackup(backup);
     await applyDatabaseDefaults();
   });

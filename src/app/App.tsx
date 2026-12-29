@@ -16,7 +16,6 @@ import type {
   CurrencyCode,
   ShoppingItem,
   ShoppingItemInput,
-  ShoppingTemplate,
   ShoppingUnit,
 } from "../domain/types";
 import { formatShoppingList } from "../lib/format";
@@ -32,7 +31,7 @@ import {
   ErrorState,
   LoadingState,
   ScreenLoadingState,
-  TopBar,
+  OfflineBadge,
 } from "../components/AppLayout";
 import {
   BudgetReviewDialog,
@@ -60,11 +59,6 @@ const PantryRecipesScreen = lazy(async () => {
   return { default: pantryRecipesModule.PantryRecipesScreen };
 });
 
-const SuggestionsScreen = lazy(async () => {
-  const secondaryScreensModule = await import("../pages/SecondaryScreens");
-  return { default: secondaryScreensModule.SuggestionsScreen };
-});
-
 const HistoryScreen = lazy(async () => {
   const secondaryScreensModule = await import("../pages/SecondaryScreens");
   return { default: secondaryScreensModule.HistoryScreen };
@@ -85,7 +79,6 @@ export const App = () => {
     error,
     items,
     categories,
-    templates,
     settings,
     purchaseEvents,
     shoppingListMeta,
@@ -104,13 +97,10 @@ export const App = () => {
     addRecipeIngredients,
     clearBought,
     clearItems,
-    applyTemplate,
     updateSettings,
     exportData,
     importData,
     resetData,
-    setItemCategory,
-    setItemNecessity,
     updateItem,
     setShoppingListBudget,
     savePriceObservation,
@@ -121,7 +111,6 @@ export const App = () => {
       error: state.error,
       items: state.items,
       categories: state.categories,
-      templates: state.templates,
       settings: state.settings,
       purchaseEvents: state.purchaseEvents,
       shoppingListMeta: state.shoppingListMeta,
@@ -140,13 +129,10 @@ export const App = () => {
       addRecipeIngredients: state.addRecipeIngredients,
       clearBought: state.clearBought,
       clearItems: state.clearItems,
-      applyTemplate: state.applyTemplate,
       updateSettings: state.updateSettings,
       exportData: state.exportData,
       importData: state.importData,
       resetData: state.resetData,
-      setItemCategory: state.setItemCategory,
-      setItemNecessity: state.setItemNecessity,
       updateItem: state.updateItem,
       setShoppingListBudget: state.setShoppingListBudget,
       savePriceObservation: state.savePriceObservation,
@@ -202,12 +188,13 @@ export const App = () => {
     () => items.filter((item) => !item.isBought).length,
     [items],
   );
+  const showPrices = settings.showPrices ?? false;
   const currentBudgetSummary = useMemo(
     () =>
-      currentListMeta
+      showPrices && currentListMeta
         ? getBudgetSummary(currentListItems, priceObservations, currentListMeta)
         : null,
-    [currentListItems, currentListMeta, priceObservations],
+    [currentListItems, currentListMeta, priceObservations, showPrices],
   );
   const selectedItemListMeta = useMemo(
     () =>
@@ -388,7 +375,7 @@ export const App = () => {
   const handleToggleItem = async (itemId: string) => {
     const updatedItem = await toggleItem(itemId);
 
-    if (!updatedItem?.isBought) {
+    if (!updatedItem?.isBought || !showPrices) {
       return;
     }
 
@@ -482,11 +469,6 @@ export const App = () => {
         ? copy.toasts.itemAdded(addedItems[0].name)
         : copy.toasts.itemsAdded(addedItems.length),
     );
-  };
-
-  const handleApplyTemplate = async (template: ShoppingTemplate) => {
-    await applyTemplate(template);
-    showToast(copy.toasts.templateAdded(template.name));
   };
 
   const handleCopyList = async () => {
@@ -639,12 +621,7 @@ export const App = () => {
       <div className="app-frame">
         <DesktopNavigation activeScreen={activeScreen} onSelect={selectScreen} />
         <section className="app-main">
-          <TopBar
-            activeScreen={activeScreen}
-            isOnline={isOnline}
-            onOpenShoppingMode={() => setShoppingModeOpen(true)}
-            onOpenSettings={() => selectScreen("settings")}
-          />
+          {!isOnline && <OfflineBadge />}
           <div className="screen-content" key={activeScreen}>
             <Suspense fallback={<ScreenLoadingState />}>
               {activeScreen === "list" && (
@@ -652,12 +629,11 @@ export const App = () => {
                   items={currentListItems}
                   categories={categories}
                   settings={settings}
-                  listMeta={currentListMeta}
+                  listMeta={showPrices ? currentListMeta : undefined}
                   priceObservations={priceObservations}
                   budgetSummary={currentBudgetSummary}
                   onAddText={handleAddText}
                   onToggleItem={handleToggleItem}
-                  onDeleteItem={handleDeleteItem}
                   onClearBought={() => runAsyncAction(handleClearBought())}
                   onClearList={() => setPendingClearList(true)}
                   onCopyList={handleCopyList}
@@ -665,16 +641,6 @@ export const App = () => {
                   onOpenCategory={(item) => setSelectedItem(item)}
                   onOpenBudget={() => setBudgetDialogOpen(true)}
                   onReviewBudget={() => setBudgetReviewOpen(true)}
-                />
-              )}
-              {activeScreen === "suggestions" && (
-                <SuggestionsScreen
-                  templates={templates}
-                  purchaseEvents={purchaseEvents}
-                  isEnabled={settings.enableAiSuggestions}
-                  onAddText={handleAddText}
-                  onApplyTemplate={handleApplyTemplate}
-                  onOpenSettings={() => selectScreen("settings")}
                 />
               )}
               {activeScreen === "pantry" && (
@@ -689,6 +655,7 @@ export const App = () => {
               )}
               {activeScreen === "history" && (
                 <HistoryScreen
+                  showPrices={showPrices}
                   purchaseEvents={purchaseEvents}
                   priceObservations={priceObservations}
                   onOpenPrice={(event) =>
@@ -724,14 +691,13 @@ export const App = () => {
           <ShoppingMode
             items={currentListItems}
             categories={categories}
-            listMeta={currentListMeta}
+            listMeta={showPrices ? currentListMeta : undefined}
             priceObservations={priceObservations}
             budgetSummary={currentBudgetSummary}
             showBought={showBoughtInShoppingMode}
             onClose={() => setShoppingModeOpen(false)}
             onSetShowBought={setShowBoughtInShoppingMode}
             onToggleItem={handleToggleItem}
-            onDeleteItem={handleDeleteItem}
             onOpenCategory={(item) => setSelectedItem(item)}
             onReviewBudget={() => setBudgetReviewOpen(true)}
           />
@@ -743,23 +709,16 @@ export const App = () => {
             currency={selectedItemCurrency}
             priceStats={selectedItemPriceStats}
             onClose={() => setSelectedItem(null)}
-            onSelect={async (categoryId) => {
-              const updatedItem = await setItemCategory(selectedItem.id, categoryId);
-              if (updatedItem) {
-                setSelectedItem(updatedItem);
-                showToast(copy.toasts.categoryUpdated);
-              }
-            }}
-            onSetNecessity={async (necessity) => {
-              const updatedItem = await setItemNecessity(selectedItem.id, necessity);
-              if (updatedItem) {
-                setSelectedItem(updatedItem);
-              }
+            showPrices={showPrices}
+            onDelete={async () => {
+              await handleDeleteItem(selectedItem.id);
+              setSelectedItem(null);
             }}
             onUpdate={async (changes) => {
               const updatedItem = await updateItem(selectedItem.id, changes);
               if (updatedItem) {
-                setSelectedItem(updatedItem);
+                setSelectedItem(null);
+                showToast(copy.toasts.itemUpdated);
               }
             }}
             onAddPrice={() => {

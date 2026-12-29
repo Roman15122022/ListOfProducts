@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Minus, Pencil, Plus, Trash2, Wallet } from "lucide-react";
+import { ChevronDown, Minus, Plus, Trash2, Wallet, X } from "lucide-react";
 
 import { useLocalization } from "../../contexts/LocalizationContext/useLocalization";
 import type {
   CurrencyCode,
-  ItemNecessity,
+  ShoppingItemUpdate,
   PriceObservation,
   ShoppingCategory,
   ShoppingItem,
@@ -37,8 +37,8 @@ export const CategoryDialog = ({
   currency,
   priceStats,
   onClose,
-  onSelect,
-  onSetNecessity,
+  showPrices,
+  onDelete,
   onUpdate,
   onAddPrice,
 }: {
@@ -47,9 +47,9 @@ export const CategoryDialog = ({
   currency: CurrencyCode;
   priceStats: ProductPriceStats | null;
   onClose: () => void;
-  onSelect: (categoryId: string) => Promise<void>;
-  onSetNecessity: (necessity: ItemNecessity) => Promise<void>;
-  onUpdate: (changes: { name: string; quantity: number; unit: ShoppingUnit }) => Promise<void>;
+  showPrices: boolean;
+  onDelete: () => Promise<void>;
+  onUpdate: (changes: ShoppingItemUpdate) => Promise<void>;
   onAddPrice: () => void;
 }) => {
   const { copy, language } = useLocalization();
@@ -64,11 +64,14 @@ export const CategoryDialog = ({
       ? shoppingUnits.filter((candidate) => arePriceUnitsCompatible(candidate, item.unit))
       : shoppingUnits;
 
-  useEffect(() => {
-    setName(item.name);
-    setQuantity(String(item.quantity));
-    setUnit(item.unit);
-  }, [item]);
+  const [categoryId, setCategoryId] = useState(item.categoryId);
+  const [isOptional, setOptional] = useState(item.necessity === "optional");
+  const hasChanges =
+    name.trim() !== item.name ||
+    parsedQuantity !== item.quantity ||
+    unit !== item.unit ||
+    categoryId !== item.categoryId ||
+    isOptional !== (item.necessity === "optional");
 
   const saveItemDetails = async () => {
     if (!name.trim() || !isQuantityValid || isSaving) {
@@ -77,41 +80,56 @@ export const CategoryDialog = ({
 
     setSaving(true);
     try {
-      await onUpdate({ name: name.trim(), quantity: parsedQuantity, unit });
+      await onUpdate({
+        name: name.trim(),
+        quantity: parsedQuantity,
+        unit,
+        categoryId,
+        necessity: isOptional ? "optional" : "required",
+      });
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <DialogFrame onClose={onClose}>
-      <div className="dialog-content">
-        <h2 id="dialog-title">{copy.categoryDialog.title}</h2>
-        <p id="dialog-description">{copy.categoryDialog.description(item.name)}</p>
-        <div className="dialog-section">
-          <h3>{copy.categoryDialog.detailsTitle}</h3>
-          <div className="dialog-form form-grid">
-            <label className="field-label is-wide">
-              {copy.categoryDialog.nameLabel}
-              <input
-                className="field-input"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                autoComplete="off"
-              />
-            </label>
-            <label className="field-label">
-              {copy.categoryDialog.quantityLabel}
-              <input
-                className="field-input"
-                type="text"
-                inputMode="decimal"
-                value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
-              />
-            </label>
-            <label className="field-label">
-              {copy.categoryDialog.unitLabel}
+    <DialogFrame onClose={onClose} hasDescription={false}>
+      <form
+        className="dialog-content item-editor"
+        onSubmit={(event) => {
+          event.preventDefault();
+          runAsyncAction(saveItemDetails());
+        }}
+      >
+        <div className="item-editor-heading">
+          <h2 id="dialog-title">{copy.categoryDialog.title}</h2>
+          <button className="icon-button" type="button" aria-label={copy.common.cancel} onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
+        <div className="dialog-form form-grid">
+          <label className="field-label is-wide">
+            {copy.categoryDialog.nameLabel}
+            <input
+              className="field-input"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          <label className="field-label">
+            {copy.categoryDialog.quantityLabel}
+            <input
+              className="field-input"
+              type="text"
+              inputMode="decimal"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+            />
+          </label>
+          <label className="field-label">
+            {copy.categoryDialog.unitLabel}
+            <span className="item-select">
               <select
                 className="field-select"
                 value={unit}
@@ -123,79 +141,50 @@ export const CategoryDialog = ({
                   </option>
                 ))}
               </select>
-            </label>
-          </div>
-          <button
-            className="button button-secondary"
-            type="button"
-            disabled={!name.trim() || !isQuantityValid || isSaving}
-            onClick={() => void saveItemDetails()}
-          >
-            <Pencil size={17} />
-            {copy.categoryDialog.saveChanges}
-          </button>
-        </div>
-        <div className="dialog-section">
-          <h3>{copy.categoryDialog.categoryTitle}</h3>
-          <div className="category-options">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                className={`category-option ${category.id === item.categoryId ? "is-active" : ""}`}
-                type="button"
-                aria-pressed={category.id === item.categoryId}
-                onClick={() => runAsyncAction(onSelect(category.id))}
+              <ChevronDown size={18} aria-hidden="true" />
+            </span>
+          </label>
+          <label className="field-label is-wide">
+            {copy.categoryDialog.categoryTitle}
+            <span className="item-select">
+              <select
+                className="field-select"
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
               >
-                {getCategory(category.id, language).name}
-              </button>
-            ))}
-          </div>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {getCategory(category.id, language, categories).name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" />
+            </span>
+          </label>
         </div>
-        <div className="dialog-section">
-          <div className="item-setting-line">
-            <div className="item-setting-copy">
-              <strong>{copy.categoryDialog.optional}</strong>
-              <span>{copy.categoryDialog.optionalDescription}</span>
-            </div>
-            <Toggle
-              label={copy.categoryDialog.optional}
-              checked={item.necessity === "optional"}
-              onChange={() =>
-                runAsyncAction(
-                  onSetNecessity(
-                    item.necessity === "optional" ? "required" : "optional",
-                  ),
-                )
-              }
-            />
-          </div>
-        </div>
-        <div className="dialog-section">
-          <h3>{copy.categoryDialog.priceHistory}</h3>
-          {priceStats ? (
-            <div className={`price-stats ${priceStats.count === 1 ? "single" : ""}`}>
-              <div className="price-stat">
-                <span>{copy.price.last}</span>
-                <strong>
-                  {formatMinorCurrency(priceStats.lastAmountMinor, currency, language)} /{" "}
-                  {formatQuantity(
-                    priceStats.referenceQuantity,
-                    priceStats.referenceUnit,
-                    language,
-                  )}
-                </strong>
+        {showPrices && (
+          <>
+            <div className="dialog-section">
+              <div className="item-setting-line">
+                <div className="item-setting-copy">
+                  <strong>{copy.categoryDialog.optional}</strong>
+                  <span>{copy.categoryDialog.optionalDescription}</span>
+                </div>
+                <Toggle
+                  label={copy.categoryDialog.optional}
+                  checked={isOptional}
+                  onChange={() => setOptional(!isOptional)}
+                />
               </div>
-              {priceStats.count > 1 && (
-                <>
+            </div>
+            <div className="dialog-section">
+              <h3>{copy.categoryDialog.priceHistory}</h3>
+              {priceStats ? (
+                <div className={`price-stats ${priceStats.count === 1 ? "single" : ""}`}>
                   <div className="price-stat">
-                    <span>{copy.price.average}</span>
+                    <span>{copy.price.last}</span>
                     <strong>
-                      {formatMinorCurrency(
-                        priceStats.averageAmountMinor,
-                        currency,
-                        language,
-                      )}{" "}
-                      /{" "}
+                      {formatMinorCurrency(priceStats.lastAmountMinor, currency, language)} /{" "}
                       {formatQuantity(
                         priceStats.referenceQuantity,
                         priceStats.referenceUnit,
@@ -203,33 +192,66 @@ export const CategoryDialog = ({
                       )}
                     </strong>
                   </div>
-                  <div className="price-stat">
-                    <span>{copy.price.change}</span>
-                    <strong>
-                      {priceStats.changePercent === undefined
-                        ? "—"
-                        : `${priceStats.changePercent > 0 ? "+" : ""}${priceStats.changePercent}%`}
-                    </strong>
-                  </div>
-                </>
+                  {priceStats.count > 1 && (
+                    <>
+                      <div className="price-stat">
+                        <span>{copy.price.average}</span>
+                        <strong>
+                          {formatMinorCurrency(
+                            priceStats.averageAmountMinor,
+                            currency,
+                            language,
+                          )}{" "}
+                          /{" "}
+                          {formatQuantity(
+                            priceStats.referenceQuantity,
+                            priceStats.referenceUnit,
+                            language,
+                          )}
+                        </strong>
+                      </div>
+                      <div className="price-stat">
+                        <span>{copy.price.change}</span>
+                        <strong>
+                          {priceStats.changePercent === undefined
+                            ? "—"
+                            : `${priceStats.changePercent > 0 ? "+" : ""}${priceStats.changePercent}%`}
+                        </strong>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <p>{copy.categoryDialog.noPriceHistory}</p>
+              )}
+              {item.isBought && !hasChanges && (
+                <button className="button button-secondary" type="button" onClick={onAddPrice}>
+                  <Wallet size={17} />
+                  {copy.price.addPrice}
+                </button>
               )}
             </div>
-          ) : (
-            <p>{copy.categoryDialog.noPriceHistory}</p>
-          )}
-          {item.isBought && (
-            <button className="button button-secondary" type="button" onClick={onAddPrice}>
-              <Wallet size={17} />
-              {copy.price.addPrice}
-            </button>
-          )}
-        </div>
+          </>
+        )}
         <div className="dialog-actions">
-          <button className="button button-quiet" type="button" onClick={onClose}>
-            {copy.common.cancel}
+          <button
+            className="icon-button item-delete"
+            type="button"
+            aria-label={copy.list.deleteItem(item.name)}
+            disabled={isSaving}
+            onClick={() => runAsyncAction(onDelete())}
+          >
+            <Trash2 size={19} />
+          </button>
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={!name.trim() || !isQuantityValid || isSaving}
+          >
+            {copy.categoryDialog.saveChanges}
           </button>
         </div>
-      </div>
+      </form>
     </DialogFrame>
   );
 };
@@ -694,9 +716,11 @@ export const ConfirmDialog = ({
 };
 
 export const DialogFrame = ({
+  hasDescription = true,
   children,
   onClose,
 }: {
+  hasDescription?: boolean;
   children: ReactNode;
   onClose: () => void;
 }) => {
@@ -719,7 +743,7 @@ export const DialogFrame = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        aria-describedby="dialog-description"
+        aria-describedby={hasDescription ? "dialog-description" : undefined}
       >
         {children}
       </section>

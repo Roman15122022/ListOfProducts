@@ -62,6 +62,17 @@ describe("shopping backup validation and migrations", () => {
     expect(parsedBackup.items[0].shoppingListId).toBe("list-1");
   });
 
+  it("preserves the price visibility preference and accepts older settings", () => {
+    const backup = createBackup();
+    expect(parseShoppingBackup(backup).settings[0].showPrices).toBeUndefined();
+    backup.settings[0].showPrices = true;
+    expect(parseShoppingBackup(backup).settings[0].showPrices).toBe(true);
+    expect(() => parseShoppingBackup({
+      ...backup,
+      settings: [{ ...backup.settings[0], showPrices: "false" }],
+    })).toThrow();
+  });
+
   it("normalizes old hidden items into the current list", () => {
     const currentBackup = createBackup();
     const legacyBackup = {

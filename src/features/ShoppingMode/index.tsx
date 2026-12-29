@@ -23,7 +23,6 @@ export const ShoppingMode = ({
   onClose,
   onSetShowBought,
   onToggleItem,
-  onDeleteItem,
   onOpenCategory,
   onReviewBudget,
 }: {
@@ -36,7 +35,6 @@ export const ShoppingMode = ({
   onClose: () => void;
   onSetShowBought: (value: boolean) => void;
   onToggleItem: (itemId: string) => Promise<unknown>;
-  onDeleteItem: (itemId: string) => Promise<void>;
   onOpenCategory: (item: ShoppingItem) => void;
   onReviewBudget: () => void;
 }) => {
@@ -129,13 +127,11 @@ export const ShoppingMode = ({
               <CategorySection
                 key={group.category.id}
                 category={group.category}
-                categories={categories}
                 items={group.items}
                 listMeta={listMeta}
                 priceObservationsByProduct={priceObservationsByProduct}
                 isShoppingMode
                 onToggleItem={onToggleItem}
-                onDeleteItem={onDeleteItem}
                 onOpenCategory={onOpenCategory}
               />
             ))

@@ -195,6 +195,7 @@ export interface ShoppingSettings {
   hideBoughtItems: boolean;
   groupByCategory: boolean;
   enableAiSuggestions: boolean;
+  showPrices?: boolean;
   enableLocalMlTraining: boolean;
   recipeDiet: RecipeDietLabel | null;
   recipeHealthLabels: RecipeHealthLabel[];

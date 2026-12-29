@@ -23,7 +23,7 @@ import {
   ShoppingBasket,
   Snowflake,
   SprayCan,
-  Tag,
+  Ellipsis,
   Trash2,
   Utensils,
   Wallet,
@@ -49,7 +49,6 @@ import {
 import {
   formatMinorCurrency,
   formatMinorRange,
-  getCategory,
   getPriceReferenceUnit,
   groupItems,
   runAsyncAction,
@@ -89,7 +88,6 @@ export const ShoppingListScreen = ({
   budgetSummary,
   onAddText,
   onToggleItem,
-  onDeleteItem,
   onClearBought,
   onClearList,
   onCopyList,
@@ -106,7 +104,6 @@ export const ShoppingListScreen = ({
   budgetSummary: BudgetSummary | null;
   onAddText: (input: string) => Promise<void>;
   onToggleItem: (itemId: string) => Promise<unknown>;
-  onDeleteItem: (itemId: string) => Promise<void>;
   onClearBought: () => void;
   onClearList: () => void;
   onCopyList: () => Promise<void>;
@@ -116,6 +113,11 @@ export const ShoppingListScreen = ({
   onReviewBudget: () => void;
 }) => {
   const { copy, language } = useLocalization();
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const runListAction = (action: () => void) => {
+    setActionsOpen(false);
+    action();
+  };
   const boughtItemsCount = items.filter((item) => item.isBought).length;
   const activeItems = settings.hideBoughtItems
     ? items.filter((item) => !item.isBought)
@@ -138,92 +140,81 @@ export const ShoppingListScreen = ({
     <div className="list-screen">
       <section className="overview-panel panel">
         <div className="page-title-row">
-          <div>
-            <h1 className="page-title">{copy.list.title}</h1>
-            <p className="page-subtitle">{copy.list.subtitle}</p>
-          </div>
+          <h1 className="page-title">{copy.list.title}</h1>
           {items.length > 0 && (
             <button
-              className="icon-button list-clear-button"
+              className="icon-button"
               type="button"
-              aria-label={copy.list.clearList}
-              title={copy.list.clearList}
-              onClick={onClearList}
+              aria-label={copy.list.actions}
+              aria-expanded={actionsOpen}
+              onClick={() => setActionsOpen(!actionsOpen)}
             >
-              <Trash2 size={19} />
+              <Ellipsis size={21} />
             </button>
           )}
         </div>
-        <div className="progress-block">
-          <div className="progress-label-row">
-            <span>{copy.list.done}</span>
-            <span className="progress-value">
-              {copy.list.progress(boughtItemsCount, items.length)}
-            </span>
+        {actionsOpen && items.length > 0 && (
+          <div className="list-actions">
+            <button type="button" onClick={() => runListAction(() => runAsyncAction(onCopyList()))}>
+              <Copy size={18} />
+              {copy.list.copyList}
+            </button>
+            {listMeta && listMeta.budgetAmountMinor === undefined && (
+              <button type="button" onClick={() => runListAction(onOpenBudget)}>
+                <Wallet size={18} />
+                {copy.budget.addBudget}
+              </button>
+            )}
+            {boughtItemsCount > 0 && (
+              <button type="button" onClick={() => runListAction(onClearBought)}>
+                <ArchiveRestore size={18} />
+                {copy.list.clearPurchased}
+              </button>
+            )}
+            <button className="clear-list" type="button" onClick={() => runListAction(onClearList)}>
+              <Trash2 size={18} />
+              {copy.list.clearList}
+            </button>
           </div>
-          <div
-            className="progress-track"
-            role="progressbar"
-            aria-label={copy.list.progressAria(progress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-          >
-            <div className="progress-fill" style={{ transform: `scaleX(${progress / 100})` }} />
-          </div>
-        </div>
-        {listMeta?.budgetAmountMinor !== undefined && budgetSummary && (
-          <BudgetSummaryBar
-            meta={listMeta}
-            summary={budgetSummary}
-            onEdit={onOpenBudget}
-            onReview={onReviewBudget}
-          />
         )}
-        <div className="overview-actions">
-          <button
-            className="action-chip action-chip-primary"
-            type="button"
-            onClick={onOpenShoppingMode}
-          >
-            <ShoppingBasket size={16} />
-            {copy.app.shoppingMode}
-          </button>
-          <button
-            className="action-chip"
-            type="button"
-            aria-label={copy.list.copyList}
-            title={copy.list.copyList}
-            onClick={() => runAsyncAction(onCopyList())}
-          >
-            <Copy size={15} />
-            <span className="action-chip-label">{copy.list.copyList}</span>
-          </button>
-          {listMeta && listMeta.budgetAmountMinor === undefined && (
+        {items.length > 0 && (
+          <>
+            <div className="progress-block">
+              <div className="progress-label-row">
+                <span>{copy.list.done}</span>
+                <span className="progress-value">
+                  {copy.list.progress(boughtItemsCount, items.length)}
+                </span>
+              </div>
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-label={copy.list.progressAria(progress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+              >
+                <div className="progress-fill" style={{ transform: `scaleX(${progress / 100})` }} />
+              </div>
+            </div>
+            {listMeta?.budgetAmountMinor !== undefined && budgetSummary && (
+              <BudgetSummaryBar
+                meta={listMeta}
+                summary={budgetSummary}
+                onEdit={onOpenBudget}
+                onReview={onReviewBudget}
+              />
+            )}
             <button
-              className="action-chip action-chip-budget"
+              className="button button-primary shopping-start"
               type="button"
-              aria-label={copy.budget.addBudget}
-              title={copy.budget.addBudget}
-              onClick={onOpenBudget}
+              onClick={onOpenShoppingMode}
             >
-              <Wallet size={16} />
-              <span className="action-chip-label">{copy.budget.addBudget}</span>
+              <ShoppingBasket size={19} />
+              {copy.app.shoppingMode}
             </button>
-          )}
-          {boughtItemsCount > 0 && (
-            <button
-              className="action-chip action-chip-clear"
-              type="button"
-              aria-label={copy.list.clearPurchased}
-              title={copy.list.clearPurchased}
-              onClick={onClearBought}
-            >
-              <ArchiveRestore size={15} />
-              <span className="action-chip-label">{copy.list.clearPurchased}</span>
-            </button>
-          )}
-        </div>
+          </>
+        )}
       </section>
       <AddItemBar onAddText={onAddText} />
       <section className="section-panel panel">
@@ -231,19 +222,17 @@ export const ShoppingListScreen = ({
           arePurchasedItemsHidden ? (
             <PurchasedListState />
           ) : (
-            <EmptyList onAddText={onAddText} />
+            <EmptyList />
           )
         ) : (
           groupedItems.map((group) => (
             <CategorySection
               key={group.category.id}
               category={group.category}
-              categories={categories}
               items={group.items}
               listMeta={listMeta}
               priceObservationsByProduct={priceObservationsByProduct}
               onToggleItem={onToggleItem}
-              onDeleteItem={onDeleteItem}
               onOpenCategory={onOpenCategory}
             />
           ))
@@ -356,7 +345,7 @@ export const BudgetSummaryBar = ({
   );
 };
 
-export const EmptyList = ({ onAddText }: { onAddText: (input: string) => Promise<void> }) => {
+const EmptyList = () => {
   const { copy } = useLocalization();
 
   return (
@@ -367,18 +356,6 @@ export const EmptyList = ({ onAddText }: { onAddText: (input: string) => Promise
         </div>
         <h2>{copy.list.emptyTitle}</h2>
         <p>{copy.list.emptyDescription}</p>
-        <div className="chip-row" aria-label={copy.list.quickAdd}>
-          {copy.quickProducts.map((product) => (
-            <button
-              key={product}
-              className="quick-chip"
-              type="button"
-              onClick={() => runAsyncAction(onAddText(product))}
-            >
-              + {product}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
@@ -486,22 +463,18 @@ export const AddItemBar = ({
 
 export const CategorySection = ({
   category,
-  categories,
   items,
   listMeta,
   priceObservationsByProduct,
   onToggleItem,
-  onDeleteItem,
   onOpenCategory,
   isShoppingMode = false,
 }: {
   category: ShoppingCategory;
-  categories: ShoppingCategory[];
   items: ShoppingItem[];
   listMeta?: ShoppingListMeta;
   priceObservationsByProduct: ReadonlyMap<string, PriceObservation[]>;
   onToggleItem: (itemId: string) => Promise<unknown>;
-  onDeleteItem: (itemId: string) => Promise<void>;
   onOpenCategory: (item: ShoppingItem) => void;
   isShoppingMode?: boolean;
 }) => {
@@ -523,14 +496,12 @@ export const CategorySection = ({
           <ShoppingItemRow
             key={item.id}
             item={item}
-            categories={categories}
             listMeta={listMeta}
             priceObservations={
               priceObservationsByProduct.get(item.normalizedName) ?? []
             }
             isShoppingMode={isShoppingMode}
             onToggleItem={onToggleItem}
-            onDeleteItem={onDeleteItem}
             onOpenCategory={onOpenCategory}
           />
         ))}
@@ -541,21 +512,17 @@ export const CategorySection = ({
 
 export const ShoppingItemRow = ({
   item,
-  categories,
   listMeta,
   priceObservations,
   isShoppingMode,
   onToggleItem,
-  onDeleteItem,
   onOpenCategory,
 }: {
   item: ShoppingItem;
-  categories: ShoppingCategory[];
   listMeta?: ShoppingListMeta;
   priceObservations: PriceObservation[];
   isShoppingMode: boolean;
   onToggleItem: (itemId: string) => Promise<unknown>;
-  onDeleteItem: (itemId: string) => Promise<void>;
   onOpenCategory: (item: ShoppingItem) => void;
 }) => {
   const { copy, language } = useLocalization();
@@ -594,7 +561,7 @@ export const ShoppingItemRow = ({
         <span className="item-copy">
           <span className="item-name">{item.name}</span>
           <span className="item-meta">
-            {formatQuantity(item.quantity, item.unit, language)} · {getCategory(item.categoryId, language, categories).name}
+            {formatQuantity(item.quantity, item.unit, language)}
           </span>
           {priceStats && (
             <span className="item-price">
@@ -611,19 +578,11 @@ export const ShoppingItemRow = ({
       <button
         className="item-category-button"
         type="button"
-        aria-label={copy.list.changeCategory(item.name)}
-        title={copy.list.changeCategory(item.name)}
+        aria-label={copy.list.editItem(item.name)}
+        title={copy.list.editItem(item.name)}
         onClick={() => onOpenCategory(item)}
       >
-        <Tag size={isShoppingMode ? 19 : 17} />
-      </button>
-      <button
-        className="item-menu-button"
-        type="button"
-        aria-label={copy.list.deleteItem(item.name)}
-        onClick={() => runAsyncAction(onDeleteItem(item.id))}
-      >
-        <Trash2 size={isShoppingMode ? 19 : 17} />
+        <Pencil size={isShoppingMode ? 19 : 17} />
       </button>
     </article>
   );
